@@ -1,0 +1,21 @@
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Dependencias y compilados (si se ejecutan dentro del repo)
+**/node_modules/
+**/target/
+**/dist/
+**/.angular/
+**/www/
+**/build/
+**/.gradle/
+**/coverage/
+**/test-results/
+**/playwright-report/
+
+# IDEs
+**/.idea/
+**/.vscode/
+**/*.iml
