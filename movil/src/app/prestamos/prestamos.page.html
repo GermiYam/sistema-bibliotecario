@@ -1,0 +1,103 @@
+<ion-header class="app-header">
+  <ion-toolbar>
+    <ion-title>Biblioteca</ion-title>
+    <ion-button slot="end" class="logout-button" fill="clear" aria-label="Cerrar sesión" (click)="cerrarSesion()">
+      <ion-icon slot="icon-only" name="log-out-outline" aria-hidden="true"></ion-icon>
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="loans-content">
+  <main class="loans-wrap">
+    <div class="welcome-block">
+      <p class="eyebrow">UAJMS · Sistema bibliotecario</p>
+      <h1>Mis préstamos</h1>
+      <p>Hola, {{ auth.sesion()?.nombre || auth.sesion()?.username }}. Aquí puedes revisar todos tus préstamos.</p>
+    </div>
+
+    @if (error()) {
+      <div class="state-card error-card" role="alert">
+        <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+        <p>{{ error() }}</p>
+        <ion-button size="small" fill="outline" (click)="cargarPrestamos()">Reintentar</ion-button>
+      </div>
+    }
+
+    @if (cargando() && prestamos().length === 0) {
+      <div class="state-card loading-card" role="status">
+        <ion-spinner name="crescent"></ion-spinner>
+        <p>Cargando tus préstamos…</p>
+      </div>
+    } @else if (!cargando() && !error() && prestamos().length === 0) {
+      <div class="state-card empty-card">
+        <div class="empty-icon"><ion-icon name="book-outline" aria-hidden="true"></ion-icon></div>
+        <h2>Aún no tienes préstamos</h2>
+        <p>Cuando se registre un préstamo a tu nombre, aparecerá aquí con el detalle de sus ejemplares.</p>
+      </div>
+    } @else if (prestamos().length > 0) {
+      <div class="list-heading">
+        <h2>Historial</h2>
+        <span>{{ prestamos().length }} {{ prestamos().length === 1 ? 'préstamo' : 'préstamos' }}</span>
+      </div>
+
+      <ion-accordion-group (ionChange)="seleccionarPrestamo($event)">
+        @for (prestamo of prestamos(); track prestamo.codp) {
+          <ion-accordion [value]="prestamo.codp.toString()" class="loan-accordion">
+            <ion-item slot="header" class="loan-header" lines="none">
+              <ion-label>
+                <div class="loan-title-row">
+                  <h3>Préstamo #{{ prestamo.codp }}</h3>
+                  <ion-badge [class.active-badge]="prestamo.estado === 1"
+                             [class.cancelled-badge]="prestamo.estado !== 1">
+                    {{ estadoPrestamo(prestamo.estado) }}
+                  </ion-badge>
+                </div>
+                <p>Registrado el {{ fecha(prestamo.fecha) }}</p>
+                <p class="loan-range">{{ fecha(prestamo.fini) }} – {{ fecha(prestamo.ffin) }}</p>
+              </ion-label>
+            </ion-item>
+
+            <div slot="content" class="loan-detail">
+              <div class="loan-facts">
+                <div><span>Tipo</span><strong>{{ tipoPrestamo(prestamo.tipoPres) }}</strong></div>
+                <div><span>Estado de devolución</span><strong>{{ prestamo.tienePendiente ? 'Con ejemplares pendientes' : 'Todos devueltos' }}</strong></div>
+              </div>
+
+              <div class="copies-heading">
+                <h4>Ejemplares</h4>
+                @if (cargandoDetalle()[prestamo.codp]) {
+                  <ion-spinner name="crescent" aria-label="Cargando detalle"></ion-spinner>
+                }
+              </div>
+
+              @if (errorDetalle()[prestamo.codp]) {
+                <p class="detail-error" role="alert">{{ errorDetalle()[prestamo.codp] }}</p>
+                <ion-button size="small" fill="clear" (click)="reintentarDetalle(prestamo.codp)">Volver a intentar</ion-button>
+              } @else if (detalles()[prestamo.codp]; as ejemplares) {
+                <ion-list class="copies-list" lines="none">
+                  @for (ejemplar of ejemplares; track ejemplar.codinv) {
+                    <ion-item class="copy-item">
+                      <ion-icon slot="start" name="book-outline" aria-hidden="true"></ion-icon>
+                      <ion-label>
+                        <h5>{{ ejemplar.tituloEjemplar }}</h5>
+                        <p>Nro. inventario: {{ ejemplar.codinv }}</p>
+                      </ion-label>
+                      <ion-badge slot="end" [class.loaned-badge]="ejemplar.estado === 1"
+                                 [class.returned-badge]="ejemplar.estado !== 1">
+                        {{ estadoEjemplar(ejemplar.estado) }}
+                      </ion-badge>
+                    </ion-item>
+                  } @empty {
+                    <p class="no-copies">Este préstamo no tiene ejemplares registrados.</p>
+                  }
+                </ion-list>
+              } @else if (!cargandoDetalle()[prestamo.codp]) {
+                <p class="detail-hint">Toca el préstamo para ver sus ejemplares.</p>
+              }
+            </div>
+          </ion-accordion>
+        }
+      </ion-accordion-group>
+    }
+  </main>
+</ion-content>

@@ -1,0 +1,75 @@
+.login-page {
+  min-height: 100%;
+  display: grid;
+  align-items: center;
+  padding: 28px 20px;
+  background:
+    radial-gradient(circle at 50% 0, rgba(176, 141, 87, .18), transparent 42%),
+    #f5f1e6;
+}
+
+.login-wrap { width: min(100%, 430px); margin: 0 auto; }
+.brand-block {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 0 0 24px;
+}
+.brand-logo { display: block; width: 62px; height: auto; flex: 0 0 auto; }
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0;
+  line-height: 1;
+  text-align: left;
+}
+.brand-nombre {
+  color: #1f4d3a;
+  font-size: clamp(18px, 5vw, 21px);
+  font-weight: 800;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+.brand-siglas {
+  margin-top: 6px;
+  color: #45705a;
+  font-size: clamp(11px, 3vw, 13px);
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.login-card {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #b08d57;
+  border-radius: 10px;
+  background: #fbf8f0;
+  box-shadow: 0 12px 28px rgba(31, 77, 58, .12);
+}
+.login-card-title {
+  padding: 15px 20px;
+  border-bottom: 2px solid #b08d57;
+  background: #1f4d3a;
+  color: #f5f1e6;
+  font-size: 16px;
+  font-weight: 700;
+}
+.login-card ion-card-content { padding: 18px 20px 24px; }
+.login-field {
+  --background: #fffefa;
+  --border-color: #c9b68f;
+  --highlight-color-focused: #1f4d3a;
+  --padding-start: 12px;
+  margin: 0 0 14px;
+  border: 1px solid #d4c9af;
+  border-radius: 6px;
+}
+.login-field ion-label { color: #1f4d3a !important; font-size: 12px; font-weight: 700; }
+.login-field ion-input { min-height: 43px; color: #26332a; font-size: 14px; }
+.login-submit { min-height: 46px; margin: 20px 0 0; --border-radius: 6px; font-weight: 700; letter-spacing: .2px; }
+.login-submit ion-spinner { width: 21px; height: 21px; color: #fff; }
+.error-login { margin: 4px 2px 0; color: #9b3e35; font-size: 12px; line-height: 1.4; }
+.login-footer { margin: 18px 8px 0; color: #657168; font-size: 11px; line-height: 1.5; text-align: center; }

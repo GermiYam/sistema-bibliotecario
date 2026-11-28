@@ -1,0 +1,55 @@
+<main class="login-page">
+  <div class="login-wrap">
+    <div class="brand-block">
+      <img class="brand-logo" src="../../assets/logo.svg" alt="Libro de la Biblioteca UAJMS">
+      <h1 class="brand-text">
+        <span class="brand-nombre">BIBLIOTECA</span>
+        <span class="brand-siglas">UAJMS</span>
+      </h1>
+    </div>
+
+    <ion-card class="login-card">
+      <div class="login-card-title">Iniciar sesión</div>
+      <ion-card-content>
+        <form [formGroup]="loginForm" (ngSubmit)="iniciarSesion()" novalidate>
+          <ion-item class="login-field" lines="none">
+            <ion-label position="stacked">Usuario</ion-label>
+            <ion-input
+              formControlName="username"
+              autocomplete="username"
+              autocapitalize="none"
+              placeholder="Ingresa tu usuario"
+              [disabled]="cargando()">
+            </ion-input>
+          </ion-item>
+
+          <ion-item class="login-field" lines="none">
+            <ion-label position="stacked">Contraseña</ion-label>
+            <ion-input
+              type="password"
+              formControlName="password"
+              autocomplete="current-password"
+              placeholder="Ingresa tu contraseña"
+              [disabled]="cargando()">
+            </ion-input>
+          </ion-item>
+
+          @if (mensajeError()) {
+            <p class="error-login" role="alert">{{ mensajeError() }}</p>
+          }
+
+          <ion-button class="login-submit" type="submit" expand="block"
+                      [disabled]="cargando() || loginForm.invalid">
+            @if (cargando()) {
+              <ion-spinner name="crescent" aria-label="Iniciando sesión"></ion-spinner>
+            } @else {
+              Conectarse
+            }
+          </ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+
+    <p class="login-footer">Ingresa con las credenciales asignadas por la biblioteca.</p>
+  </div>
+</main>
