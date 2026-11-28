@@ -1,0 +1,111 @@
+<section class="ventana-gestion" aria-labelledby="titulo-asignacion-menus">
+  <div class="barra-titulo-gestion">
+    <h1 id="titulo-asignacion-menus">{{ titulo() }} :</h1>
+  </div>
+
+  <div class="paneles-asignacion-relacion">
+    <section class="panel-asignacion-relacion" aria-labelledby="lista-roles-asignacion">
+      <h2 id="lista-roles-asignacion">Lista de Roles</h2>
+      <div class="filtros-asignacion-relacion">
+        <label for="filtro-roles-asignacion">Filtro:</label>
+        <input id="filtro-roles-asignacion" type="text" class="form-control form-control-sm input-retro"
+               [value]="filtroRoles()" (keydown.enter)="buscarRolesAlPresionarEnter($event)"
+               placeholder="Nombre del rol">
+      </div>
+      <div class="tabla-gestion tabla-asignacion-relacion">
+        <table>
+          <thead><tr><th class="col-selector-asignacion-relacion">#</th><th class="col-nombre-asignacion-relacion">Lista de Roles</th></tr></thead>
+          <tbody>
+            @if (cargandoRoles()) {
+              <tr><td colspan="2" class="mensaje-tabla">Cargando roles...</td></tr>
+            } @else if (roles().length === 0) {
+              <tr><td colspan="2" class="mensaje-tabla">No se encontraron roles.</td></tr>
+            } @else {
+              @for (rol of roles(); track rol.codr) {
+                <tr [class.fila-asignacion-relacion-seleccionada]="rolSeleccionado()?.codr === rol.codr">
+                  <td class="col-selector-asignacion-relacion">
+                    <input type="radio" name="rolAsignacionMenu" class="radio-asignacion-relacion"
+                           [checked]="rolSeleccionado()?.codr === rol.codr"
+                           [attr.aria-label]="'Seleccionar rol ' + rol.nombre" (change)="seleccionarRol(rol)">
+                  </td>
+                  <td class="col-nombre-asignacion-relacion">{{ rol.nombre }}</td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (totalPaginasRoles() > 1) {
+        <nav class="paginador-gestion paginador-asignacion-relacion" aria-label="Paginación de roles">
+          <button type="button" class="btn-pagina" [disabled]="paginaRoles() === 0" (click)="irAPaginaRoles(0)">&lt;&lt;</button>
+          @for (pagina of paginasRolesVisibles(); track pagina) {
+            <button type="button" class="btn-pagina" [class.pagina-actual]="pagina === paginaRoles()" (click)="irAPaginaRoles(pagina)">{{ pagina + 1 }}</button>
+          }
+          <button type="button" class="btn-pagina" [disabled]="esUltimaPaginaRoles()" (click)="irAPaginaRoles(totalPaginasRoles() - 1)">&gt;&gt;</button>
+        </nav>
+      }
+    </section>
+
+    <section class="panel-asignacion-relacion" aria-labelledby="lista-menus-asignacion">
+      <h2 id="lista-menus-asignacion">Lista de Menús</h2>
+      <div class="filtros-asignacion-relacion filtros-derecha-asignacion">
+        <div class="busqueda-asignacion-relacion">
+          <label for="filtro-menus-asignacion">Filtro:</label>
+          <input id="filtro-menus-asignacion" type="text" class="form-control form-control-sm input-retro"
+                 [value]="filtroMenus()" (keydown.enter)="buscarMenusAlPresionarEnter($event)"
+                 placeholder="Nombre del menú">
+        </div>
+        <div class="opciones-asignacion-relacion" role="radiogroup" aria-label="Filtrar menús por asignación">
+          <label class="opcion-radio-gestion"><input type="radio" name="filtroAsignacionMenu" [checked]="filtroAsignacion() === 'TODOS'" (change)="cambiarFiltroAsignacion('TODOS')"><span>Todos</span></label>
+          <label class="opcion-radio-gestion"><input type="radio" name="filtroAsignacionMenu" [checked]="filtroAsignacion() === 'ASIGNADOS'" (change)="cambiarFiltroAsignacion('ASIGNADOS')"><span>Sí asignados</span></label>
+          <label class="opcion-radio-gestion"><input type="radio" name="filtroAsignacionMenu" [checked]="filtroAsignacion() === 'NO_ASIGNADOS'" (change)="cambiarFiltroAsignacion('NO_ASIGNADOS')"><span>No asignados</span></label>
+        </div>
+      </div>
+      <div class="tabla-gestion tabla-asignacion-relacion">
+        <table>
+          <thead><tr><th class="col-selector-asignacion-relacion">#</th><th class="col-nombre-asignacion-relacion">Lista de Menús</th></tr></thead>
+          <tbody>
+            @if (!rolSeleccionado()) {
+              <tr><td colspan="2" class="mensaje-tabla">Selecciona un rol.</td></tr>
+            } @else if (cargandoMenus()) {
+              <tr><td colspan="2" class="mensaje-tabla">Cargando menús...</td></tr>
+            } @else if (menus().length === 0) {
+              <tr><td colspan="2" class="mensaje-tabla">No se encontraron menús.</td></tr>
+            } @else {
+              @for (menu of menus(); track menu.codm) {
+                <tr>
+                  <td class="col-selector-asignacion-relacion">
+                    <input type="checkbox" class="checkbox-asignacion-relacion" [checked]="menu.asignado"
+                           [disabled]="estaProcesando(menu.codm)"
+                           [attr.aria-label]="(menu.asignado ? 'Quitar asignación de ' : 'Asignar ') + menu.nombre"
+                           (change)="cambiarAsignacion(menu, $event)">
+                  </td>
+                  <td class="col-nombre-asignacion-relacion">{{ menu.nombre }}</td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (totalPaginasMenus() > 1) {
+        <nav class="paginador-gestion paginador-asignacion-relacion" aria-label="Paginación de menús">
+          <button type="button" class="btn-pagina" [disabled]="paginaMenus() === 0" (click)="irAPaginaMenus(0)">&lt;&lt;</button>
+          @for (pagina of paginasMenusVisibles(); track pagina) {
+            <button type="button" class="btn-pagina" [class.pagina-actual]="pagina === paginaMenus()" (click)="irAPaginaMenus(pagina)">{{ pagina + 1 }}</button>
+          }
+          <button type="button" class="btn-pagina" [disabled]="esUltimaPaginaMenus()" (click)="irAPaginaMenus(totalPaginasMenus() - 1)">&gt;&gt;</button>
+        </nav>
+      }
+    </section>
+  </div>
+</section>
+
+<div #modalAviso class="modal fade" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content modal-notificacion modal-notificacion-error">
+      <div class="modal-header border-0"><h2 class="modal-title titulo-notificacion">{{ avisoTitulo() }}</h2><button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarAviso()"></button></div>
+      <div class="modal-body cuerpo-notificacion"><i class="bi bi-x-circle-fill icono-notificacion" aria-hidden="true"></i><p>{{ avisoMensaje() }}</p></div>
+      <div class="modal-footer border-0 justify-content-center"><button type="button" class="btn btn-notificacion" (click)="cerrarAviso()">Aceptar</button></div>
+    </div>
+  </div>
+</div>

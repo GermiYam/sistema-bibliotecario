@@ -1,0 +1,114 @@
+<section class="ventana-gestion" aria-labelledby="titulo-asignacion-roles">
+  <div class="barra-titulo-gestion">
+    <h1 id="titulo-asignacion-roles">{{ titulo() }} :</h1>
+  </div>
+
+  <div class="paneles-asignacion-relacion">
+    <section class="panel-asignacion-relacion" aria-labelledby="lista-usuarios-asignacion">
+      <h2 id="lista-usuarios-asignacion">Lista de Usuarios</h2>
+      <div class="filtros-asignacion-relacion">
+        <label for="filtro-usuarios-asignacion">Filtro:</label>
+        <input id="filtro-usuarios-asignacion" type="text" class="form-control form-control-sm input-retro"
+               [value]="filtroUsuarios()" (keydown.enter)="buscarUsuariosAlPresionarEnter($event)"
+               placeholder="Login del usuario">
+      </div>
+      <div class="tabla-gestion tabla-asignacion-relacion">
+        <table>
+          <thead><tr><th class="col-selector-asignacion-relacion">#</th><th class="col-nombre-asignacion-relacion">Lista de Usuarios</th></tr></thead>
+          <tbody>
+            @if (cargandoUsuarios()) {
+              <tr><td colspan="2" class="mensaje-tabla">Cargando usuarios...</td></tr>
+            } @else if (usuarios().length === 0) {
+              <tr><td colspan="2" class="mensaje-tabla">No se encontraron usuarios.</td></tr>
+            } @else {
+              @for (usuario of usuarios(); track usuario.login) {
+                <tr [class.fila-asignacion-relacion-seleccionada]="usuarioSeleccionado()?.login === usuario.login">
+                  <td class="col-selector-asignacion-relacion">
+                    <input type="radio" name="usuarioAsignacionRol" class="radio-asignacion-relacion"
+                           [checked]="usuarioSeleccionado()?.login === usuario.login"
+                           [attr.aria-label]="'Seleccionar usuario ' + usuario.login" (change)="seleccionarUsuario(usuario)">
+                  </td>
+                  <td class="col-nombre-asignacion-relacion">
+                    <span class="login-usuario-asignacion">{{ usuario.login }}</span>
+                    @if (usuario.nombre) { <span class="nombre-usuario-asignacion">{{ usuario.nombre }}</span> }
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (totalPaginasUsuarios() > 1) {
+        <nav class="paginador-gestion paginador-asignacion-relacion" aria-label="Paginación de usuarios">
+          <button type="button" class="btn-pagina" [disabled]="paginaUsuarios() === 0" (click)="irAPaginaUsuarios(0)">&lt;&lt;</button>
+          @for (pagina of paginasUsuariosVisibles(); track pagina) {
+            <button type="button" class="btn-pagina" [class.pagina-actual]="pagina === paginaUsuarios()" (click)="irAPaginaUsuarios(pagina)">{{ pagina + 1 }}</button>
+          }
+          <button type="button" class="btn-pagina" [disabled]="esUltimaPaginaUsuarios()" (click)="irAPaginaUsuarios(totalPaginasUsuarios() - 1)">&gt;&gt;</button>
+        </nav>
+      }
+    </section>
+
+    <section class="panel-asignacion-relacion" aria-labelledby="lista-roles-asignacion">
+      <h2 id="lista-roles-asignacion">Lista de Roles</h2>
+      <div class="filtros-asignacion-relacion filtros-derecha-asignacion">
+        <div class="busqueda-asignacion-relacion">
+          <label for="filtro-roles-asignacion">Filtro:</label>
+          <input id="filtro-roles-asignacion" type="text" class="form-control form-control-sm input-retro"
+                 [value]="filtroRoles()" (keydown.enter)="buscarRolesAlPresionarEnter($event)"
+                 placeholder="Nombre del rol">
+        </div>
+        <div class="opciones-asignacion-relacion" role="radiogroup" aria-label="Filtrar roles por asignación">
+          <label class="opcion-radio-gestion"><input type="radio" name="filtroAsignacionRol" [checked]="filtroAsignacion() === 'TODOS'" (change)="cambiarFiltroAsignacion('TODOS')"><span>Todos</span></label>
+          <label class="opcion-radio-gestion"><input type="radio" name="filtroAsignacionRol" [checked]="filtroAsignacion() === 'ASIGNADOS'" (change)="cambiarFiltroAsignacion('ASIGNADOS')"><span>Sí asignados</span></label>
+          <label class="opcion-radio-gestion"><input type="radio" name="filtroAsignacionRol" [checked]="filtroAsignacion() === 'NO_ASIGNADOS'" (change)="cambiarFiltroAsignacion('NO_ASIGNADOS')"><span>No asignados</span></label>
+        </div>
+      </div>
+      <div class="tabla-gestion tabla-asignacion-relacion">
+        <table>
+          <thead><tr><th class="col-selector-asignacion-relacion">#</th><th class="col-nombre-asignacion-relacion">Lista de Roles</th></tr></thead>
+          <tbody>
+            @if (!usuarioSeleccionado()) {
+              <tr><td colspan="2" class="mensaje-tabla">Selecciona un usuario.</td></tr>
+            } @else if (cargandoRoles()) {
+              <tr><td colspan="2" class="mensaje-tabla">Cargando roles...</td></tr>
+            } @else if (roles().length === 0) {
+              <tr><td colspan="2" class="mensaje-tabla">No se encontraron roles.</td></tr>
+            } @else {
+              @for (rol of roles(); track rol.codr) {
+                <tr>
+                  <td class="col-selector-asignacion-relacion">
+                    <input type="checkbox" class="checkbox-asignacion-relacion" [checked]="rol.asignado"
+                           [disabled]="estaProcesando(rol.codr)"
+                           [attr.aria-label]="(rol.asignado ? 'Quitar asignación de ' : 'Asignar ') + rol.nombre"
+                           (change)="cambiarAsignacion(rol, $event)">
+                  </td>
+                  <td class="col-nombre-asignacion-relacion">{{ rol.nombre }}</td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (totalPaginasRoles() > 1) {
+        <nav class="paginador-gestion paginador-asignacion-relacion" aria-label="Paginación de roles">
+          <button type="button" class="btn-pagina" [disabled]="paginaRoles() === 0" (click)="irAPaginaRoles(0)">&lt;&lt;</button>
+          @for (pagina of paginasRolesVisibles(); track pagina) {
+            <button type="button" class="btn-pagina" [class.pagina-actual]="pagina === paginaRoles()" (click)="irAPaginaRoles(pagina)">{{ pagina + 1 }}</button>
+          }
+          <button type="button" class="btn-pagina" [disabled]="esUltimaPaginaRoles()" (click)="irAPaginaRoles(totalPaginasRoles() - 1)">&gt;&gt;</button>
+        </nav>
+      }
+    </section>
+  </div>
+</section>
+
+<div #modalAviso class="modal fade" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content modal-notificacion modal-notificacion-error">
+      <div class="modal-header border-0"><h2 class="modal-title titulo-notificacion">{{ avisoTitulo() }}</h2><button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarAviso()"></button></div>
+      <div class="modal-body cuerpo-notificacion"><i class="bi bi-x-circle-fill icono-notificacion" aria-hidden="true"></i><p>{{ avisoMensaje() }}</p></div>
+      <div class="modal-footer border-0 justify-content-center"><button type="button" class="btn btn-notificacion" (click)="cerrarAviso()">Aceptar</button></div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,233 @@
+<section class="ventana-gestion" aria-labelledby="titulo-gestion-devoluciones">
+  <div class="barra-titulo-gestion">
+    <h1 id="titulo-gestion-devoluciones">{{ nombreProceso() }} :</h1>
+  </div>
+
+  <div class="filtros-gestion filtros-devoluciones">
+    <div class="filtro-fecha-devolucion">
+      <label for="devolucion-fecha-inicio">Fecha Inicio:</label>
+      <input id="devolucion-fecha-inicio" type="date"
+             class="form-control form-control-sm input-retro"
+             [value]="filtroFechaInicio()" (change)="cambiarFechaInicio($event)">
+    </div>
+
+    <div class="filtro-fecha-devolucion">
+      <label for="devolucion-fecha-fin">Fecha Fin:</label>
+      <input id="devolucion-fecha-fin" type="date"
+             class="form-control form-control-sm input-retro"
+             [value]="filtroFechaFin()" (change)="cambiarFechaFin($event)">
+    </div>
+
+    <div class="filtro-texto-gestion filtro-estudiante-devolucion">
+      <label for="devolucion-estudiante">Estudiante:</label>
+      <input id="devolucion-estudiante" type="text"
+             class="form-control form-control-sm input-retro"
+             [value]="filtroEstudiante()"
+             (keydown.enter)="buscarEstudianteAlPresionarEnter($event)"
+             placeholder="Nombre y apellido">
+    </div>
+
+    <div class="filtro-numero-devolucion">
+      <label for="devolucion-numero-prestamo">Nro. Préstamo:</label>
+      <input id="devolucion-numero-prestamo" type="number" min="1" step="1"
+             class="form-control form-control-sm input-retro"
+             [value]="textoNumeroPrestamo()"
+             (keydown.enter)="buscarNumeroPrestamoAlPresionarEnter($event)"
+             placeholder="CodPres.">
+    </div>
+
+    <div class="filtro-estado-gestion opciones-clasificacion-devolucion"
+         role="radiogroup" aria-label="Clasificación de devoluciones">
+      <label class="opcion-radio-gestion">
+        <input type="radio" name="clasificacionDevolucion" value="PRESTADOS"
+               [checked]="clasificacion() === 'PRESTADOS'"
+               (change)="cambiarClasificacion('PRESTADOS')">
+        <span>Prestados</span>
+      </label>
+      <label class="opcion-radio-gestion">
+        <input type="radio" name="clasificacionDevolucion" value="DEVUELTOS"
+               [checked]="clasificacion() === 'DEVUELTOS'"
+               (change)="cambiarClasificacion('DEVUELTOS')">
+        <span>Devueltos</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="tabla-gestion tabla-devoluciones">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-seleccion-devolucion">#</th>
+          <th class="col-codpres-devolucion">CodPres.</th>
+          <th class="col-fecha-devolucion">Fecha</th>
+          <th class="col-estudiante-devolucion-tabla">Estudiante</th>
+          <th class="col-fecha-devolucion">F. Inicio</th>
+          <th class="col-fecha-devolucion">F. Fin</th>
+          <th class="col-tipo-devolucion">Tipo Pres.</th>
+          <th class="col-estado-devolucion">Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (cargandoPrestamos()) {
+          <tr><td colspan="8" class="mensaje-tabla">Cargando préstamos...</td></tr>
+        } @else if (prestamos().length === 0) {
+          <tr><td colspan="8" class="mensaje-tabla">No se encontraron préstamos.</td></tr>
+        } @else {
+          @for (prestamo of prestamos(); track prestamo.codp) {
+            <tr [class.fila-devolucion-seleccionada]="prestamoSeleccionado()?.codp === prestamo.codp">
+              <td class="col-seleccion-devolucion">
+                <input type="radio" name="prestamoDevolucionSeleccionado"
+                       class="selector-devolucion"
+                       [checked]="prestamoSeleccionado()?.codp === prestamo.codp"
+                       [attr.aria-label]="'Seleccionar préstamo ' + prestamo.codp"
+                       (change)="seleccionarPrestamo(prestamo)">
+              </td>
+              <td class="col-codpres-devolucion">{{ prestamo.codp }}</td>
+              <td class="col-fecha-devolucion">{{ formatearFecha(prestamo.fecha) }}</td>
+              <td class="col-estudiante-devolucion-tabla">{{ prestamo.estudiante }}</td>
+              <td class="col-fecha-devolucion">{{ formatearFecha(prestamo.fini) }}</td>
+              <td class="col-fecha-devolucion">{{ formatearFecha(prestamo.ffin) }}</td>
+              <td class="col-tipo-devolucion">{{ etiquetaTipoPrestamo(prestamo.tipoPres) }}</td>
+              <td class="col-estado-devolucion">
+                @if (prestamo.estado === 1) {
+                  <i class="bi bi-hand-thumbs-up-fill icono-estado-activo"
+                     title="Activo" aria-label="Activo"></i>
+                } @else {
+                  <i class="bi bi-hand-thumbs-down-fill icono-estado-baja"
+                     title="Dado de baja" aria-label="Dado de baja"></i>
+                }
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (totalPaginasPrestamos() > 1) {
+    <nav class="paginador-gestion" aria-label="Paginación de préstamos">
+      <button type="button" class="btn-pagina" title="Primera página"
+              [disabled]="paginaPrestamos() === 0" (click)="irAPaginaPrestamos(0)">&lt;&lt;</button>
+      @for (pagina of paginasPrestamosVisibles(); track pagina) {
+        <button type="button" class="btn-pagina"
+                [class.pagina-actual]="pagina === paginaPrestamos()"
+                (click)="irAPaginaPrestamos(pagina)">{{ pagina + 1 }}</button>
+      }
+      <button type="button" class="btn-pagina" title="Última página"
+              [disabled]="esUltimaPaginaPrestamos()"
+              (click)="irAPaginaPrestamos(totalPaginasPrestamos() - 1)">&gt;&gt;</button>
+    </nav>
+  }
+
+  @if (prestamoSeleccionado(); as prestamo) {
+    <section class="seccion-detalle-devoluciones" aria-labelledby="titulo-detalle-devoluciones">
+      <div class="encabezado-detalle-devoluciones">
+        <h2 id="titulo-detalle-devoluciones">Detalle de Préstamo:</h2>
+        <p>Préstamo: <strong>{{ prestamo.codp }}</strong>
+          <span aria-hidden="true"> · </span>
+          Estudiante: <strong>{{ prestamo.estudiante }}</strong></p>
+      </div>
+
+      <div class="tabla-gestion tabla-detalle-devoluciones">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-codinv-devolucion">Cod.Inv.</th>
+              <th class="col-titulo-devolucion">Título Ejemplar</th>
+              <th class="col-estado-detalle-devolucion">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (cargandoDetalle()) {
+              <tr><td colspan="3" class="mensaje-tabla">Cargando detalle...</td></tr>
+            } @else if (detalle().length === 0) {
+              <tr><td colspan="3" class="mensaje-tabla">Este préstamo no tiene ejemplares registrados.</td></tr>
+            } @else {
+              @for (ejemplar of detalle(); track ejemplar.codinv) {
+                <tr>
+                  <td class="col-codinv-devolucion">{{ ejemplar.codinv }}</td>
+                  <td class="col-titulo-devolucion">{{ ejemplar.tituloEjemplar }}</td>
+                  <td class="col-estado-detalle-devolucion">
+                    <input type="checkbox"
+                           class="selector-ejemplar-devolucion"
+                           [checked]="ejemplarMarcado(ejemplar)"
+                           [disabled]="ejemplar.estado !== 1
+                             || prestamo.estado !== 1 || guardandoDevolucion()"
+                           [attr.aria-label]="ejemplar.estado === 1
+                             ? 'Marcar devolución del ejemplar ' + ejemplar.codinv
+                             : 'Ejemplar ' + ejemplar.codinv + ' ya devuelto'"
+                           (change)="cambiarSeleccionEjemplar(ejemplar, $event)">
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (totalPaginasDetalle() > 1) {
+        <nav class="paginador-gestion" aria-label="Paginación del detalle del préstamo">
+          <button type="button" class="btn-pagina" title="Primera página"
+                  [disabled]="paginaDetalle() === 0" (click)="irAPaginaDetalle(0)">&lt;&lt;</button>
+          @for (pagina of paginasDetalleVisibles(); track pagina) {
+            <button type="button" class="btn-pagina"
+                    [class.pagina-actual]="pagina === paginaDetalle()"
+                    (click)="irAPaginaDetalle(pagina)">{{ pagina + 1 }}</button>
+          }
+          <button type="button" class="btn-pagina" title="Última página"
+                  [disabled]="esUltimaPaginaDetalle()"
+                  (click)="irAPaginaDetalle(totalPaginasDetalle() - 1)">&gt;&gt;</button>
+        </nav>
+      }
+
+      <div class="acciones-devolucion">
+        <button type="button" class="btn-guardar-devolucion"
+                [disabled]="ejemplaresSeleccionados().size === 0
+                  || guardandoDevolucion() || cargandoDetalle()"
+                (click)="pedirConfirmacionDevolucion()">
+          @if (guardandoDevolucion()) { Guardando... } @else { Guardar Devolución }
+        </button>
+      </div>
+    </section>
+  }
+</section>
+
+<div #modalConfirmacion class="modal fade" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-confirmacion-devolucion">
+    <div class="modal-content border-0 bg-transparent">
+      <div class="caja-modal">
+        <div class="px-4 py-4 text-center">
+          <p class="texto-confirmar">{{ preguntaConfirmacion() }}</p>
+          <button type="button" class="btn btn-azul btn-sm px-4 me-3 fw-bold"
+                  [disabled]="guardandoDevolucion()"
+                  (click)="confirmarDevolucion()">Aceptar</button>
+          <button type="button" class="btn btn-azul btn-sm px-4 fw-bold"
+                  [disabled]="guardandoDevolucion()"
+                  (click)="cerrarConfirmacion()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div #modalAviso class="modal fade" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content modal-notificacion"
+         [class.modal-notificacion-error]="avisoTipo() === 'error'">
+      <div class="modal-header border-0">
+        <h2 class="modal-title titulo-notificacion">{{ avisoTitulo() }}</h2>
+        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarAviso()"></button>
+      </div>
+      <div class="modal-body cuerpo-notificacion">
+        <i class="bi icono-notificacion"
+           [class.bi-check-circle-fill]="avisoTipo() === 'exito'"
+           [class.bi-x-circle-fill]="avisoTipo() === 'error'"
+           aria-hidden="true"></i>
+        <p>{{ avisoMensaje() }}</p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center">
+        <button type="button" class="btn btn-notificacion" (click)="cerrarAviso()">Aceptar</button>
+      </div>
+    </div>
+  </div>
+</div>

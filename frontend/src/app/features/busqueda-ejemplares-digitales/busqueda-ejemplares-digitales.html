@@ -1,0 +1,148 @@
+<section class="ventana-gestion busqueda-digital" aria-labelledby="titulo-busqueda-digital">
+  <div class="barra-titulo-gestion">
+    <h1 id="titulo-busqueda-digital">{{ nombreProceso() }} :</h1>
+  </div>
+
+  <fieldset class="busqueda-filtros-digital">
+    <legend>Buscar Ejemplares por:</legend>
+    <div class="filtros-catalogo-digital">
+      <div class="campo-busqueda-digital campo-texto-digital">
+        <label for="busqueda-titulo-digital">Título:</label>
+        <input id="busqueda-titulo-digital" type="text" class="form-control form-control-sm input-retro"
+               [value]="filtroTitulo()" (keydown.enter)="buscarAlPresionarEnter($event, 'titulo')">
+      </div>
+      <div class="campo-busqueda-digital campo-texto-digital">
+        <label for="busqueda-autor-digital">Autor:</label>
+        <input id="busqueda-autor-digital" type="text" class="form-control form-control-sm input-retro"
+               [value]="filtroAutor()" (keydown.enter)="buscarAlPresionarEnter($event, 'autor')">
+      </div>
+      <div class="campo-busqueda-digital">
+        <label for="busqueda-area-digital">Áreas:</label>
+        <select id="busqueda-area-digital" class="form-select form-select-sm input-retro"
+                [value]="filtroArea() ?? ''" (change)="cambiarArea($event)">
+          <option value="">Seleccionar un Área ..</option>
+          @for (area of areas(); track area.coda) { <option [value]="area.coda">{{ area.nombre }}</option> }
+        </select>
+      </div>
+      <div class="campo-busqueda-digital">
+        <label for="busqueda-editorial-digital">Editoriales:</label>
+        <select id="busqueda-editorial-digital" class="form-select form-select-sm input-retro"
+                [value]="filtroEditorial() ?? ''" (change)="cambiarEditorial($event)">
+          <option value="">Seleccionar una Editorial ..</option>
+          @for (editorial of editoriales(); track editorial.code) { <option [value]="editorial.code">{{ editorial.nombre }}</option> }
+        </select>
+      </div>
+      <div class="campo-busqueda-digital">
+        <label for="busqueda-tipo-digital">Tipos:</label>
+        <select id="busqueda-tipo-digital" class="form-select form-select-sm input-retro"
+                [value]="filtroTipo() ?? ''" (change)="cambiarTipo($event)">
+          <option value="">Seleccionar un Tipo ..</option>
+          @for (tipo of tipos(); track tipo.codtipo) { <option [value]="tipo.codtipo">{{ tipo.nombre }}</option> }
+        </select>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="resultados-busqueda-digital">
+    <legend>Resultados de Búsqueda:</legend>
+    <p class="cantidad-resultados-digital">{{ totalElementos() }} {{ totalElementos() === 1 ? 'resultado encontrado' : 'resultados encontrados' }}</p>
+    @if (cargandoDocumento()) {
+      <p class="cargando-documento-digital" role="status">Abriendo el documento digital...</p>
+    }
+
+    <div class="tabla-gestion tabla-resultados-digital">
+      <table>
+        <thead><tr><th class="numero-resultado-digital">#</th><th>Ejemplares encontrados</th></tr></thead>
+        <tbody>
+          @if (cargando()) {
+            <tr><td colspan="2" class="mensaje-tabla">Buscando...</td></tr>
+          } @else if (resultados().length === 0) {
+            <tr><td colspan="2" class="mensaje-tabla">No se encontraron ejemplares digitales.</td></tr>
+          } @else {
+            @for (ejemplar of resultados(); track ejemplar.codt; let indice = $index) {
+              <tr>
+                <td class="numero-resultado-digital">{{ pagina() * 10 + indice + 1 }}</td>
+                <td class="detalle-resultado-digital">
+                  <div class="titulo-resultado-digital">
+                    @if (documentoPrincipal(ejemplar); as documento) {
+                      <a href="#" (click)="abrirDocumento($event, ejemplar, documento)">{{ ejemplar.titulo }}</a>
+                    } @else { <strong>{{ ejemplar.titulo }}</strong> }
+                  </div>
+                  <div class="metadatos-resultado-digital">
+                    <span><strong>Autor(es):</strong> {{ ejemplar.autores || 'No registrado' }}</span>
+                    <span><strong>Editorial:</strong> {{ ejemplar.editorial }}</span>
+                    <span><strong>Fecha:</strong> {{ formatearFecha(ejemplar.fechaPublicacion) }}</span>
+                    <span><strong>Área:</strong> {{ ejemplar.area }}</span>
+                    <span><strong>Tipo(s):</strong> {{ ejemplar.tipos || 'No registrado' }}</span>
+                  </div>
+
+                  <div class="disponibilidad-resultado-digital">
+                    @for (documento of ejemplar.documentosDigitales; track documento.codtipo) {
+                      @if (documento.archivoDisponible) {
+                        <a href="#" class="enlace-documento-digital" (click)="abrirDocumento($event, ejemplar, documento)">
+                          <i class="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i>
+                          Ver ejemplar digital · {{ documento.tipo }}
+                        </a>
+                      } @else {
+                        <span class="aviso-documento-no-disponible">Documento digital registrado, archivo no disponible.</span>
+                      }
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (totalPaginas() > 1) {
+      <nav class="paginador-gestion paginador-busqueda-digital" aria-label="Paginación de resultados">
+        <button type="button" class="btn-pagina" title="Primera página" [disabled]="pagina() === 0" (click)="irAPagina(0)">&lt;&lt;</button>
+        @for (p of paginasVisibles(); track p) {
+          <button type="button" class="btn-pagina" [class.pagina-actual]="p === pagina()" (click)="irAPagina(p)">{{ p + 1 }}</button>
+        }
+        <button type="button" class="btn-pagina" title="Última página" [disabled]="esUltimaPagina()" (click)="irAPagina(totalPaginas() - 1)">&gt;&gt;</button>
+      </nav>
+    }
+  </fieldset>
+</section>
+
+<div #modalDocumento class="modal fade" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable modal-visor-digital"
+       [class.visor-digital-expandido]="visorExpandido()">
+    <div class="modal-content border-0 bg-transparent">
+      <div class="caja-modal-sitio contenedor-visor-digital">
+        <div class="barra-titulo-modal-sitio">
+          <span>Vista Ejemplar: {{ tituloDocumento() }}</span>
+          <div class="acciones-visor-digital">
+            <button type="button" class="btn-expandir-visor"
+                    [attr.aria-label]="visorExpandido() ? 'Salir de pantalla completa' : 'Ver en pantalla completa'"
+                    [attr.title]="visorExpandido() ? 'Salir de pantalla completa' : 'Ver en pantalla completa'"
+                    (click)="alternarPantallaCompleta()">
+              <i class="bi" [class.bi-arrows-fullscreen]="!visorExpandido()"
+                 [class.bi-fullscreen-exit]="visorExpandido()" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn-close" aria-label="Cerrar visor" (click)="cerrarDocumento()"></button>
+          </div>
+        </div>
+        @if (urlDocumento(); as url) {
+          <iframe class="visor-pdf-digital" [src]="url" title="Documento digital seleccionado"></iframe>
+        }
+        <div class="text-center py-2">
+          <button type="button" class="btn btn-azul btn-sm px-4 fw-bold" (click)="cerrarDocumento()">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div #modalAviso class="modal fade" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content modal-notificacion modal-notificacion-error">
+      <div class="modal-header border-0"><h2 class="modal-title titulo-notificacion">{{ avisoTitulo() }}</h2><button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarAviso()"></button></div>
+      <div class="modal-body cuerpo-notificacion"><i class="bi bi-x-circle-fill icono-notificacion" aria-hidden="true"></i><p>{{ avisoMensaje() }}</p></div>
+      <div class="modal-footer border-0 justify-content-center"><button type="button" class="btn btn-notificacion" (click)="cerrarAviso()">Aceptar</button></div>
+    </div>
+  </div>
+</div>

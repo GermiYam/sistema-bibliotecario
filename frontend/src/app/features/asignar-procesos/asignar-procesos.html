@@ -1,0 +1,170 @@
+<section class="ventana-gestion" aria-labelledby="titulo-asignar-procesos">
+  <div class="barra-titulo-gestion">
+    <h1 id="titulo-asignar-procesos">{{ nombreProceso() }} :</h1>
+  </div>
+
+  <div class="paneles-asignar-procesos">
+    <section class="panel-asignacion" aria-labelledby="titulo-lista-menus">
+      <h2 id="titulo-lista-menus">Lista de Menús</h2>
+
+      <div class="filtros-panel-asignacion">
+        <label for="filtro-menus-asignacion">Filtro:</label>
+        <input id="filtro-menus-asignacion" type="text"
+               class="form-control form-control-sm input-retro"
+               [value]="filtroMenus()"
+               (keydown.enter)="buscarMenusAlPresionarEnter($event)"
+               placeholder="Nombre del menú">
+      </div>
+
+      <div class="tabla-gestion tabla-menus-asignacion">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-selector-asignacion">#</th>
+              <th class="col-nombre-asignacion">Lista de Menús</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (cargandoMenus()) {
+              <tr><td colspan="2" class="mensaje-tabla">Cargando menús...</td></tr>
+            } @else if (menus().length === 0) {
+              <tr><td colspan="2" class="mensaje-tabla">No se encontraron menús.</td></tr>
+            } @else {
+              @for (menu of menus(); track menu.codm) {
+                <tr [class.fila-asignacion-seleccionada]="menuSeleccionado()?.codm === menu.codm">
+                  <td class="col-selector-asignacion">
+                    <input type="radio" name="menuAsignacion"
+                           class="radio-menu-asignacion"
+                           [checked]="menuSeleccionado()?.codm === menu.codm"
+                           [attr.aria-label]="'Seleccionar menú ' + menu.nombre"
+                           (change)="seleccionarMenu(menu)">
+                  </td>
+                  <td class="col-nombre-asignacion">{{ menu.nombre }}</td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (totalPaginasMenus() > 1) {
+        <nav class="paginador-gestion paginador-panel-asignacion" aria-label="Paginación de menús">
+          <button type="button" class="btn-pagina" title="Primera página"
+                  [disabled]="paginaMenus() === 0" (click)="irAPaginaMenus(0)">&lt;&lt;</button>
+          @for (pagina of paginasMenusVisibles(); track pagina) {
+            <button type="button" class="btn-pagina"
+                    [class.pagina-actual]="pagina === paginaMenus()"
+                    (click)="irAPaginaMenus(pagina)">{{ pagina + 1 }}</button>
+          }
+          <button type="button" class="btn-pagina" title="Última página"
+                  [disabled]="esUltimaPaginaMenus()"
+                  (click)="irAPaginaMenus(totalPaginasMenus() - 1)">&gt;&gt;</button>
+        </nav>
+      }
+    </section>
+
+    <section class="panel-asignacion" aria-labelledby="titulo-lista-procesos">
+      <h2 id="titulo-lista-procesos">Lista de Procesos</h2>
+
+      <div class="filtros-panel-asignacion filtros-procesos-asignacion">
+        <div class="filtro-procesos-asignacion">
+          <label for="filtro-procesos-asignacion">Filtro:</label>
+          <input id="filtro-procesos-asignacion" type="text"
+                 class="form-control form-control-sm input-retro"
+                 [value]="filtroProcesos()"
+                 (keydown.enter)="buscarProcesosAlPresionarEnter($event)"
+                 placeholder="Nombre del proceso">
+        </div>
+
+        <div class="opciones-asignacion" role="radiogroup" aria-label="Filtro de asignaciones">
+          <label class="opcion-radio-gestion">
+            <input type="radio" name="filtroAsignacion" value="TODOS"
+                   [checked]="filtroAsignacion() === 'TODOS'"
+                   (change)="cambiarFiltroAsignacion('TODOS')">
+            <span>Todos</span>
+          </label>
+          <label class="opcion-radio-gestion">
+            <input type="radio" name="filtroAsignacion" value="ASIGNADOS"
+                   [checked]="filtroAsignacion() === 'ASIGNADOS'"
+                   (change)="cambiarFiltroAsignacion('ASIGNADOS')">
+            <span>Sí asignados</span>
+          </label>
+          <label class="opcion-radio-gestion">
+            <input type="radio" name="filtroAsignacion" value="NO_ASIGNADOS"
+                   [checked]="filtroAsignacion() === 'NO_ASIGNADOS'"
+                   (change)="cambiarFiltroAsignacion('NO_ASIGNADOS')">
+            <span>No asignados</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="tabla-gestion tabla-procesos-asignacion">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-selector-asignacion">#</th>
+              <th class="col-nombre-asignacion">Lista de Procesos</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (!menuSeleccionado()) {
+              <tr><td colspan="2" class="mensaje-tabla">Selecciona un menú.</td></tr>
+            } @else if (cargandoProcesos()) {
+              <tr><td colspan="2" class="mensaje-tabla">Cargando procesos...</td></tr>
+            } @else if (procesos().length === 0) {
+              <tr><td colspan="2" class="mensaje-tabla">No se encontraron procesos.</td></tr>
+            } @else {
+              @for (proceso of procesos(); track proceso.codp) {
+                <tr>
+                  <td class="col-selector-asignacion">
+                    <input type="checkbox" class="checkbox-proceso-asignacion"
+                           [checked]="proceso.asignado"
+                           [disabled]="estaProcesando(proceso.codp)"
+                           [attr.aria-label]="(proceso.asignado
+                             ? 'Quitar asignación de ' : 'Asignar ')
+                             + proceso.nombre"
+                           (change)="cambiarAsignacion(proceso, $event)">
+                  </td>
+                  <td class="col-nombre-asignacion">{{ proceso.nombre }}</td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (totalPaginasProcesos() > 1) {
+        <nav class="paginador-gestion paginador-panel-asignacion" aria-label="Paginación de procesos">
+          <button type="button" class="btn-pagina" title="Primera página"
+                  [disabled]="paginaProcesos() === 0" (click)="irAPaginaProcesos(0)">&lt;&lt;</button>
+          @for (pagina of paginasProcesosVisibles(); track pagina) {
+            <button type="button" class="btn-pagina"
+                    [class.pagina-actual]="pagina === paginaProcesos()"
+                    (click)="irAPaginaProcesos(pagina)">{{ pagina + 1 }}</button>
+          }
+          <button type="button" class="btn-pagina" title="Última página"
+                  [disabled]="esUltimaPaginaProcesos()"
+                  (click)="irAPaginaProcesos(totalPaginasProcesos() - 1)">&gt;&gt;</button>
+        </nav>
+      }
+    </section>
+  </div>
+</section>
+
+<div #modalAviso class="modal fade" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content modal-notificacion modal-notificacion-error">
+      <div class="modal-header border-0">
+        <h2 class="modal-title titulo-notificacion">{{ avisoTitulo() }}</h2>
+        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarAviso()"></button>
+      </div>
+      <div class="modal-body cuerpo-notificacion">
+        <i class="bi bi-x-circle-fill icono-notificacion" aria-hidden="true"></i>
+        <p>{{ avisoMensaje() }}</p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center">
+        <button type="button" class="btn btn-notificacion" (click)="cerrarAviso()">Aceptar</button>
+      </div>
+    </div>
+  </div>
+</div>

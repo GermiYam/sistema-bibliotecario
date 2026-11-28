@@ -1,0 +1,13 @@
+.proceso-placeholder {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1F4D3A;
+  text-align: center;
+}
+
+.proceso-placeholder h1 {
+  margin: 0;
+  font-size: 26px;
+}

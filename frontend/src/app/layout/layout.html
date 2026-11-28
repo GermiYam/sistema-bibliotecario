@@ -1,0 +1,145 @@
+<div class="contenedor-sitio-b1">
+  <app-layout-header
+    [menuMovilAbierto]="menuMovilAbierto()"
+    (menuMovilAlternado)="alternarMenuMovil()"
+    (dialogoUsuarioAlternado)="toggleDialogoUsuario()" />
+
+  <div class="cuerpo-sistema">
+    <app-layout-sidebar
+      [menuMovilAbierto]="menuMovilAbierto()"
+      [grupoMenuAbierto]="grupoMenuAbierto()"
+      [menus]="menus()"
+      (menuMovilCerrado)="cerrarMenuMovil()"
+      (grupoMenuAlternado)="alternarGrupoMenu($event)"
+      (grupoMenuSeleccionado)="seleccionarGrupoMenu($event)" />
+
+    <main class="area-2-contenidos">
+      <div class="caja-blanca-contenidos">
+        @if (authService.estaConectado()) {
+          <router-outlet />
+        } @else {
+          <app-busqueda-ejemplares-digitales />
+        }
+      </div>
+    </main>
+  </div>
+
+  @if (mostrarDialogoUsuario()) {
+    <div class="dialogo-usuario-b3">
+      <div class="cuerpo-dialogo-b3">
+        <div class="contenedor-foto-b3" [style.background-image]="'url(' + fotoService.fotoUrl() + ')'">
+          @if (authService.estaConectado()) {
+            <button type="button" class="btn-cambiar-foto-b3" (click)="abrirModalFoto()">Cambiar foto</button>
+          }
+        </div>
+        <div>
+          <div class="texto-nombre-usuario-b3">
+            {{ authService.usuarioActual() }}
+          </div>
+        </div>
+      </div>
+
+      <div class="pie-dialogo-b3">
+        <button class="w-100 border-0 py-1"
+                [class.btn-conectarse-b3]="!authService.estaConectado()"
+                [class.btn-desconectar-b3]="authService.estaConectado()"
+                (click)="accionBotonSesion()">
+          {{ authService.estaConectado() ? 'Desconectar' : 'Conectarse' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  <div #loginModal class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 bg-transparent">
+        <div class="caja-modal">
+          <div class="px-3 pt-3 pb-1">
+            <span class="titulo-modal">Conexión al sistema..</span>
+          </div>
+          <hr class="linea-divisora m-0 mb-3">
+
+          <form [formGroup]="loginForm" (ngSubmit)="enviarLogin()" class="px-4 pb-3">
+            <div class="row mb-2 align-items-center">
+              <label for="login-username" class="col-4 col-form-label text-end fw-bold text-dark" style="font-size: 13px;">Usuario:</label>
+              <div class="col-7">
+                <input id="login-username" type="text" class="form-control form-control-sm input-retro" formControlName="username" placeholder="abc">
+              </div>
+            </div>
+
+            <div class="row mb-3 align-items-center">
+              <label for="login-password" class="col-4 col-form-label text-end fw-bold text-dark" style="font-size: 13px;">Password:</label>
+              <div class="col-7">
+                <input id="login-password" type="password" class="form-control form-control-sm input-retro" formControlName="password" placeholder="123">
+              </div>
+            </div>
+
+            <div class="text-center mt-4">
+              <button type="submit" class="btn btn-azul btn-sm px-4 me-3 fw-bold" [disabled]="loginForm.invalid">Aceptar</button>
+              <button type="button" class="btn btn-azul btn-sm px-4 fw-bold" (click)="cerrarModalLogin()">Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div #fotoModal class="modal fade" id="fotoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 bg-transparent">
+        <div class="caja-modal">
+          <div class="px-3 pt-3 pb-1">
+            <span class="titulo-modal">Modificar Foto</span>
+          </div>
+          <hr class="linea-divisiva m-0 mb-3">
+
+          <div class="px-4 pb-3">
+            <div class="row mb-2 align-items-center">
+              <label for="layout-foto" class="col-4 col-form-label text-end fw-bold text-dark" style="font-size: 13px;">Nueva Foto:</label>
+              <div class="col-8 d-flex align-items-center gap-2">
+                <input type="text" class="form-control form-control-sm input-retro"
+                       [value]="nombreArchivoFoto()" readonly>
+                <button type="button" class="btn btn-azul btn-sm fw-bold px-2" (click)="fotoInput.click()">Browse</button>
+                <input #fotoInput id="layout-foto" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="d-none" (change)="seleccionarFoto($event)">
+              </div>
+            </div>
+
+            @if (errorFoto()) {
+              <div class="row">
+                <div class="col-4"></div>
+                <div class="col-8 text-danger" style="font-size: 12px;">{{ errorFoto() }}</div>
+              </div>
+            }
+
+            <div class="text-center mt-4">
+              <button type="button" class="btn btn-azul btn-sm px-4 me-3 fw-bold" [disabled]="!archivoFotoSeleccionado()" (click)="confirmarFoto()">Modificar</button>
+              <button type="button" class="btn btn-azul btn-sm px-4 fw-bold" (click)="cerrarModalFoto()">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div #notificacionModal class="modal fade" id="notificacionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content modal-notificacion"
+           [class.modal-notificacion-error]="tipoNotificacion() === 'error'">
+        <div class="modal-header border-0">
+          <h2 class="modal-title titulo-notificacion">{{ tituloNotificacion() }}</h2>
+          <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarModalNotificacion()"></button>
+        </div>
+        <div class="modal-body cuerpo-notificacion">
+          <i class="bi icono-notificacion"
+             [class.bi-check-circle-fill]="tipoNotificacion() === 'exito'"
+             [class.bi-x-circle-fill]="tipoNotificacion() === 'error'"
+             aria-hidden="true"></i>
+          <p>{{ mensajeNotificacion() }}</p>
+        </div>
+        <div class="modal-footer border-0 justify-content-center">
+          <button type="button" class="btn btn-notificacion" (click)="cerrarModalNotificacion()">Aceptar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

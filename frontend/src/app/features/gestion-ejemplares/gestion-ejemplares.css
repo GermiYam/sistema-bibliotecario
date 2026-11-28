@@ -1,0 +1,134 @@
+.filtros-ejemplares {
+  gap: 14px 18px;
+}
+
+.tabla-textos-ejemplares,
+.tabla-detalle-ejemplares {
+  overflow-x: auto;
+}
+
+.tabla-textos-ejemplares table {
+  min-width: 760px;
+}
+
+.tabla-detalle-ejemplares table {
+  min-width: 570px;
+}
+
+.col-seleccion-ejemplar,
+.col-estado-ejemplar,
+.col-accion-ejemplar {
+  width: 58px;
+  text-align: center;
+}
+
+.col-titulo-ejemplar {
+  min-width: 220px;
+  text-align: left;
+}
+
+.col-area-ejemplar {
+  min-width: 110px;
+  text-align: left;
+}
+
+.col-editorial-ejemplar {
+  min-width: 150px;
+  text-align: left;
+}
+
+.col-tipos-ejemplar {
+  min-width: 150px;
+  text-align: left;
+}
+
+.selector-texto-ejemplares {
+  width: 18px;
+  height: 18px;
+  accent-color: #1F4D3A;
+  cursor: pointer;
+}
+
+.fila-texto-seleccionado {
+  font-weight: 700;
+  background-color: #e5d8ba !important;
+}
+
+.col-codinv {
+  width: 120px;
+  text-align: center;
+}
+
+.seccion-detalle-ejemplares {
+  margin-top: 8px;
+  border-top: 1px solid #D9C9A3;
+  padding-top: 12px;
+}
+
+.encabezado-detalle-ejemplares {
+  position: relative;
+  text-align: center;
+  padding: 4px 16px 8px;
+}
+
+.encabezado-detalle-ejemplares h2 {
+  color: #1F4D3A;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  margin: 0 0 5px;
+}
+
+.encabezado-detalle-ejemplares p {
+  color: #333333;
+  font-size: 12px;
+  margin: 0;
+}
+
+.btn-adicionar-ejemplar {
+  position: absolute;
+  top: 0;
+  right: 16px;
+  color: #1F4D3A;
+}
+
+.caja-modal-ejemplar {
+  min-width: min(460px, calc(100vw - 2rem));
+}
+
+.filtros-detalle-ejemplares {
+  display: flex;
+  justify-content: center;
+  padding: 6px 16px 10px;
+}
+
+@media (max-width: 767.98px) {
+  .filtros-ejemplares {
+    align-items: stretch;
+  }
+
+  .filtro-texto-gestion,
+  .filtro-select-gestion {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .filtro-texto-gestion input,
+  .filtro-select-gestion select {
+    flex: 1;
+    max-width: none;
+  }
+
+  .filtro-estado-gestion {
+    flex-wrap: wrap;
+  }
+
+  .encabezado-detalle-ejemplares h2 {
+    letter-spacing: 2px;
+  }
+
+  .btn-adicionar-ejemplar {
+    position: static;
+    margin: 8px auto 0;
+  }
+}

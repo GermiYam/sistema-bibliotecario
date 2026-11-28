@@ -1,0 +1,367 @@
+.filtros-prestamos {
+  align-items: flex-end;
+  gap: 14px 20px;
+}
+
+.filtro-fecha-prestamo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filtro-fecha-prestamo label {
+  color: #1F4D3A;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.filtro-fecha-prestamo input {
+  width: 150px;
+}
+
+.filtro-estudiante-prestamo input {
+  width: 210px;
+}
+
+.filtros-prestamos .filtro-estado-gestion {
+  margin-left: auto;
+}
+
+.tabla-prestamos {
+  overflow-x: auto;
+}
+
+.tabla-prestamos table {
+  min-width: 1040px;
+}
+
+.col-seleccion-prestamo,
+.col-estado-prestamo,
+.col-accion-prestamo {
+  width: 54px;
+  text-align: center;
+}
+
+.col-codpres {
+  width: 94px;
+  text-align: center;
+}
+
+.col-fecha-prestamo {
+  width: 112px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.col-estudiante-prestamo {
+  min-width: 200px;
+  text-align: left;
+}
+
+.col-tipo-prestamo {
+  min-width: 92px;
+  text-align: center;
+}
+
+.selector-prestamo {
+  width: 18px;
+  height: 18px;
+  accent-color: #1F4D3A;
+  cursor: pointer;
+}
+
+.fila-prestamo-seleccionado {
+  background-color: #e5d8ba !important;
+  font-weight: 700;
+}
+
+.icono-baja-prestamo {
+  color: #a64c43;
+}
+
+.icono-comprobante-prestamo {
+  color: #6b7280;
+}
+
+.caja-modal-nuevo-prestamo {
+  width: min(680px, calc(100vw - 2rem));
+  margin: auto;
+  overflow: hidden;
+}
+
+.formulario-nuevo-prestamo {
+  padding: 18px 22px;
+}
+
+.formulario-nuevo-prestamo .row > label,
+.formulario-nuevo-prestamo .etiqueta-sitio {
+  color: #1F4D3A;
+  font-size: 13px;
+}
+
+.formulario-nuevo-prestamo input[type="date"] {
+  max-width: 260px;
+}
+
+.mensaje-opciones-prestamo,
+.mensaje-vacio-opciones-prestamo {
+  margin: 8px 0;
+  color: #6b5a38;
+  font-size: 12px;
+  text-align: center;
+}
+
+.detalle-formulario-prestamo {
+  margin: 12px 0 6px;
+}
+
+.encabezado-formulario-detalle-prestamo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.encabezado-formulario-detalle-prestamo h2 {
+  margin: 0;
+  color: #1F4D3A;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.btn-agregar-fila-prestamo,
+.btn-quitar-fila-prestamo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  padding: 2px 4px;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.btn-agregar-fila-prestamo {
+  color: #246b46;
+}
+
+.btn-quitar-fila-prestamo {
+  color: #bd5149;
+}
+
+.btn-agregar-fila-prestamo:disabled,
+.btn-quitar-fila-prestamo:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tabla-detalle-formulario-prestamo {
+  max-height: 190px;
+  overflow: auto;
+  border: 1px solid #D9C9A3;
+  background: #ffffff;
+}
+
+.tabla-detalle-formulario-prestamo table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla-detalle-formulario-prestamo th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: #e5d8ba;
+  color: #1F4D3A;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid #B08D57;
+  padding: 5px 7px;
+  text-align: center;
+}
+
+.tabla-detalle-formulario-prestamo td {
+  border: 1px solid #D9C9A3;
+  padding: 5px 7px;
+  font-size: 12px;
+  color: #333333;
+  vertical-align: middle;
+}
+
+.tabla-detalle-formulario-prestamo select {
+  min-width: 230px;
+}
+
+.col-numero-fila-prestamo,
+.col-codinv-form-prestamo,
+.col-quitar-fila-prestamo {
+  width: 64px;
+  text-align: center;
+}
+
+.col-codinv-form-prestamo {
+  width: 90px;
+}
+
+.acciones-formulario-prestamo {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.seccion-detalle-prestamos {
+  margin-top: 8px;
+  border-top: 1px solid #D9C9A3;
+  padding: 12px 16px 4px;
+}
+
+.encabezado-detalle-prestamos {
+  text-align: center;
+  padding: 4px 16px 8px;
+}
+
+.encabezado-detalle-prestamos h2 {
+  margin: 0 0 5px;
+  color: #1F4D3A;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.encabezado-detalle-prestamos p {
+  margin: 0;
+  color: #333333;
+  font-size: 12px;
+}
+
+.tabla-detalle-prestamos {
+  max-width: 720px;
+  margin: 0 auto;
+  overflow-x: auto;
+}
+
+.tabla-detalle-prestamos table {
+  min-width: 480px;
+}
+
+.col-codinv-prestamo {
+  width: 120px;
+  text-align: center;
+}
+
+.col-titulo-detalle-prestamo {
+  min-width: 250px;
+  text-align: left;
+}
+
+.col-estado-detalle-prestamo {
+  width: 90px;
+  text-align: center;
+}
+
+.caja-modal-comprobante-prestamo {
+  width: min(760px, calc(100vw - 2rem));
+  margin: auto;
+  overflow: hidden;
+}
+
+.comprobante-prestamo {
+  padding: 24px;
+  color: #222222;
+  background-color: #ffffff;
+}
+
+.encabezado-comprobante-prestamo {
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.encabezado-comprobante-prestamo h2 {
+  margin: 0 0 8px;
+  color: #1F4D3A;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.encabezado-comprobante-prestamo p {
+  margin: 0;
+}
+
+.datos-comprobante-prestamo {
+  display: grid;
+  grid-template-columns: minmax(145px, 190px) 1fr;
+  gap: 7px 12px;
+  margin: 0 0 18px;
+}
+
+.datos-comprobante-prestamo dt {
+  font-weight: 700;
+}
+
+.datos-comprobante-prestamo dd {
+  margin: 0;
+}
+
+.tabla-comprobante-prestamo {
+  padding: 0;
+}
+
+.tabla-comprobante-prestamo table {
+  min-width: 0;
+}
+
+.acciones-comprobante-prestamo {
+  display: flex;
+  justify-content: center;
+  padding: 0 16px 16px;
+}
+
+@media (max-width: 767.98px) {
+  .filtros-prestamos {
+    align-items: stretch;
+  }
+
+  .filtro-fecha-prestamo,
+  .filtro-estudiante-prestamo {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .filtro-fecha-prestamo input,
+  .filtro-estudiante-prestamo input {
+    flex: 1;
+    max-width: none;
+  }
+
+  .filtros-prestamos .filtro-estado-gestion {
+    margin-left: 0;
+    flex-wrap: wrap;
+  }
+
+  .formulario-nuevo-prestamo {
+    padding: 14px;
+  }
+
+  .formulario-nuevo-prestamo .row > label {
+    text-align: left !important;
+  }
+
+  .tabla-detalle-formulario-prestamo select {
+    min-width: 190px;
+  }
+
+  .encabezado-detalle-prestamos h2 {
+    letter-spacing: 2px;
+  }
+
+  .datos-comprobante-prestamo {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .datos-comprobante-prestamo dd {
+    margin-bottom: 7px;
+  }
+}

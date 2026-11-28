@@ -1,0 +1,516 @@
+<section class="ventana-gestion" aria-labelledby="titulo-gestion-prestamos">
+  <div class="barra-titulo-gestion">
+    <h1 id="titulo-gestion-prestamos">{{ nombreProceso() }} :</h1>
+    <button type="button" class="btn-nuevo-gestion"
+            [disabled]="cargandoOpcionesNuevo()"
+            (click)="abrirNuevo()">
+      <i class="bi bi-plus-circle-fill" aria-hidden="true"></i>
+      <span>Nuevo Préstamo</span>
+    </button>
+  </div>
+
+  <div class="filtros-gestion filtros-prestamos">
+    <div class="filtro-fecha-prestamo">
+      <label for="prestamo-fecha-inicio">Fecha Inicio:</label>
+      <input id="prestamo-fecha-inicio"
+             type="date"
+             class="form-control form-control-sm input-retro"
+             [value]="filtroFechaInicio()"
+             (change)="cambiarFechaInicio($event)">
+    </div>
+
+    <div class="filtro-fecha-prestamo">
+      <label for="prestamo-fecha-fin">Fecha Fin:</label>
+      <input id="prestamo-fecha-fin"
+             type="date"
+             class="form-control form-control-sm input-retro"
+             [value]="filtroFechaFin()"
+             (change)="cambiarFechaFin($event)">
+    </div>
+
+    <div class="filtro-texto-gestion filtro-estudiante-prestamo">
+      <label for="prestamo-estudiante">Estudiante:</label>
+      <input id="prestamo-estudiante"
+             type="text"
+             class="form-control form-control-sm input-retro"
+             [value]="filtroEstudiante()"
+             (keydown.enter)="buscarEstudianteAlPresionarEnter($event)"
+             placeholder="Nombre y apellido">
+    </div>
+
+    <div class="filtro-estado-gestion" role="radiogroup" aria-label="Estado de los préstamos">
+      <label class="opcion-radio-gestion">
+        <input type="radio" name="estadoPrestamo" value="1"
+               [checked]="filtroEstado() === '1'"
+               (change)="cambiarEstado('1')">
+        <span>Activos</span>
+      </label>
+      <label class="opcion-radio-gestion">
+        <input type="radio" name="estadoPrestamo" value="0"
+               [checked]="filtroEstado() === '0'"
+               (change)="cambiarEstado('0')">
+        <span>Bajas</span>
+      </label>
+      <label class="opcion-radio-gestion">
+        <input type="radio" name="estadoPrestamo" value="TODOS"
+               [checked]="filtroEstado() === 'TODOS'"
+               (change)="cambiarEstado('TODOS')">
+        <span>Todos</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="tabla-gestion tabla-prestamos">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-seleccion-prestamo">#</th>
+          <th class="col-codpres">CodPres.</th>
+          <th class="col-fecha-prestamo">Fecha</th>
+          <th class="col-estudiante-prestamo">Estudiante</th>
+          <th class="col-fecha-prestamo">F. Inicio</th>
+          <th class="col-fecha-prestamo">F. Fin</th>
+          <th class="col-tipo-prestamo">Tipo Pres.</th>
+          <th class="col-estado-prestamo">Estado</th>
+          <th class="col-accion-prestamo" title="Dar de baja">B</th>
+          <th class="col-accion-prestamo" title="Ver comprobante">V</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (cargandoPrestamos()) {
+          <tr>
+            <td colspan="10" class="mensaje-tabla">Cargando préstamos...</td>
+          </tr>
+        } @else if (prestamos().length === 0) {
+          <tr>
+            <td colspan="10" class="mensaje-tabla">No se encontraron préstamos.</td>
+          </tr>
+        } @else {
+          @for (prestamo of prestamos(); track prestamo.codp) {
+            <tr [class.fila-prestamo-seleccionado]="prestamoSeleccionado()?.codp === prestamo.codp">
+              <td class="col-seleccion-prestamo">
+                <input type="radio"
+                       name="prestamoSeleccionado"
+                       class="selector-prestamo"
+                       [checked]="prestamoSeleccionado()?.codp === prestamo.codp"
+                       [attr.aria-label]="'Seleccionar préstamo ' + prestamo.codp"
+                       (change)="seleccionarPrestamo(prestamo)">
+              </td>
+              <td class="col-codpres">{{ prestamo.codp }}</td>
+              <td class="col-fecha-prestamo">{{ formatearFecha(prestamo.fecha) }}</td>
+              <td class="col-estudiante-prestamo">{{ prestamo.estudiante }}</td>
+              <td class="col-fecha-prestamo">{{ formatearFecha(prestamo.fini) }}</td>
+              <td class="col-fecha-prestamo">{{ formatearFecha(prestamo.ffin) }}</td>
+              <td class="col-tipo-prestamo">{{ etiquetaTipoPrestamo(prestamo.tipoPres) }}</td>
+              <td class="col-estado-prestamo">
+                @if (prestamo.estado === 1) {
+                  <i class="bi bi-hand-thumbs-up-fill icono-estado-activo"
+                     title="Activo" aria-label="Activo"></i>
+                } @else {
+                  <i class="bi bi-hand-thumbs-down-fill icono-estado-baja"
+                     title="Dado de baja" aria-label="Dado de baja"></i>
+                }
+              </td>
+              <td class="col-accion-prestamo">
+                <button type="button"
+                        class="btn-icono-gestion"
+                        title="Dar de baja préstamo"
+                        aria-label="Dar de baja préstamo"
+                        [disabled]="prestamo.estado !== 1"
+                        (click)="solicitarBaja(prestamo)">
+                  <i class="bi bi-trash-fill icono-baja-prestamo" aria-hidden="true"></i>
+                </button>
+              </td>
+              <td class="col-accion-prestamo">
+                <button type="button"
+                        class="btn-icono-gestion"
+                        title="Ver comprobante"
+                        aria-label="Ver comprobante"
+                        (click)="abrirComprobante(prestamo)">
+                  <i class="bi bi-printer-fill icono-comprobante-prestamo" aria-hidden="true"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (totalPaginasPrestamos() > 1) {
+    <nav class="paginador-gestion" aria-label="Paginación de préstamos">
+      <button type="button" class="btn-pagina" title="Primera página"
+              [disabled]="paginaPrestamos() === 0"
+              (click)="irAPaginaPrestamos(0)">&lt;&lt;</button>
+      @for (pagina of paginasPrestamosVisibles(); track pagina) {
+        <button type="button" class="btn-pagina"
+                [class.pagina-actual]="pagina === paginaPrestamos()"
+                (click)="irAPaginaPrestamos(pagina)">{{ pagina + 1 }}</button>
+      }
+      <button type="button" class="btn-pagina" title="Última página"
+              [disabled]="esUltimaPaginaPrestamos()"
+              (click)="irAPaginaPrestamos(totalPaginasPrestamos() - 1)">&gt;&gt;</button>
+    </nav>
+  }
+
+  @if (prestamoSeleccionado(); as prestamo) {
+    <section class="seccion-detalle-prestamos" aria-labelledby="titulo-detalle-prestamos">
+      <div class="encabezado-detalle-prestamos">
+        <h2 id="titulo-detalle-prestamos">Detalle de Préstamo</h2>
+        <p>
+          Préstamo: <strong>{{ prestamo.codp }}</strong>
+          <span aria-hidden="true"> · </span>
+          Estudiante: <strong>{{ prestamo.estudiante }}</strong>
+        </p>
+      </div>
+
+      <div class="tabla-gestion tabla-detalle-prestamos">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-codinv-prestamo">CodInv.</th>
+              <th class="col-titulo-detalle-prestamo">Título Ejemplar</th>
+              <th class="col-estado-detalle-prestamo">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (cargandoDetalle()) {
+              <tr>
+                <td colspan="3" class="mensaje-tabla">Cargando detalle...</td>
+              </tr>
+            } @else if (detalle().length === 0) {
+              <tr>
+                <td colspan="3" class="mensaje-tabla">Este préstamo no tiene ejemplares registrados.</td>
+              </tr>
+            } @else {
+              @for (ejemplar of detalle(); track ejemplar.codinv) {
+                <tr>
+                  <td class="col-codinv-prestamo">{{ ejemplar.codinv }}</td>
+                  <td class="col-titulo-detalle-prestamo">{{ ejemplar.tituloEjemplar }}</td>
+                  <td class="col-estado-detalle-prestamo">
+                    @if (ejemplar.estado === 1) {
+                      <i class="bi bi-hand-thumbs-up-fill icono-estado-activo"
+                         title="Prestado" aria-label="Prestado"></i>
+                    } @else {
+                      <i class="bi bi-hand-thumbs-down-fill icono-estado-baja"
+                         title="Devuelto" aria-label="Devuelto"></i>
+                    }
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (totalPaginasDetalle() > 1) {
+        <nav class="paginador-gestion" aria-label="Paginación del detalle del préstamo">
+          <button type="button" class="btn-pagina" title="Primera página"
+                  [disabled]="paginaDetalle() === 0"
+                  (click)="irAPaginaDetalle(0)">&lt;&lt;</button>
+          @for (pagina of paginasDetalleVisibles(); track pagina) {
+            <button type="button" class="btn-pagina"
+                    [class.pagina-actual]="pagina === paginaDetalle()"
+                    (click)="irAPaginaDetalle(pagina)">{{ pagina + 1 }}</button>
+          }
+          <button type="button" class="btn-pagina" title="Última página"
+                  [disabled]="esUltimaPaginaDetalle()"
+                  (click)="irAPaginaDetalle(totalPaginasDetalle() - 1)">&gt;&gt;</button>
+        </nav>
+      }
+    </section>
+  }
+</section>
+
+<div #modalFormulario class="modal fade" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 bg-transparent">
+      <div class="caja-modal-sitio caja-modal-nuevo-prestamo">
+        <div class="barra-titulo-modal-sitio">
+          <span>Nuevo Préstamo</span>
+        </div>
+
+        <form [formGroup]="formularioNuevo"
+              (ngSubmit)="pedirConfirmacionNuevo()"
+              class="formulario-nuevo-prestamo">
+          @if (cargandoOpcionesNuevo()) {
+            <p class="mensaje-opciones-prestamo">Cargando estudiantes y ejemplares libres...</p>
+          } @else {
+            <div class="row mb-2 align-items-center">
+              <label for="prestamo-nuevo-fecha" class="col-sm-4 col-form-label text-end fw-bold etiqueta-sitio">
+                Fecha:
+              </label>
+              <div class="col-sm-8">
+                <input id="prestamo-nuevo-fecha" type="date"
+                       class="form-control form-control-sm input-retro"
+                       [value]="fechaActual()" readonly>
+              </div>
+            </div>
+
+            <div class="row mb-2 align-items-center">
+              <label for="prestamo-nuevo-fini" class="col-sm-4 col-form-label text-end fw-bold etiqueta-sitio">
+                Fecha Inicio:
+              </label>
+              <div class="col-sm-8">
+                <input id="prestamo-nuevo-fini" type="date"
+                       class="form-control form-control-sm input-retro"
+                       formControlName="fini">
+                @if (formularioNuevo.controls.fini.touched && formularioNuevo.controls.fini.invalid) {
+                  <div class="text-danger texto-error mt-1">La fecha de inicio es obligatoria.</div>
+                }
+              </div>
+            </div>
+
+            <div class="row mb-2 align-items-center">
+              <label for="prestamo-nuevo-ffin" class="col-sm-4 col-form-label text-end fw-bold etiqueta-sitio">
+                Fecha Fin:
+              </label>
+              <div class="col-sm-8">
+                <input id="prestamo-nuevo-ffin" type="date"
+                       class="form-control form-control-sm input-retro"
+                       formControlName="ffin">
+                @if (formularioNuevo.controls.ffin.touched && formularioNuevo.controls.ffin.invalid) {
+                  <div class="text-danger texto-error mt-1">La fecha fin es obligatoria.</div>
+                }
+              </div>
+            </div>
+
+            <div class="row mb-2 align-items-center">
+              <div class="col-sm-4 text-sm-end fw-bold etiqueta-sitio">Tipo Préstamo:</div>
+              <div class="col-sm-8 d-flex flex-wrap gap-3">
+                <label class="opcion-radio-gestion">
+                  <input type="radio" name="tipoPrestamoNuevo"
+                         [checked]="formularioNuevo.controls.tipoPres.value === TIPO_EN_SALA"
+                         (change)="seleccionarTipoPrestamo(TIPO_EN_SALA)">
+                  <span>En Sala</span>
+                </label>
+                <label class="opcion-radio-gestion">
+                  <input type="radio" name="tipoPrestamoNuevo"
+                         [checked]="formularioNuevo.controls.tipoPres.value === TIPO_DOMICILIO"
+                         (change)="seleccionarTipoPrestamo(TIPO_DOMICILIO)">
+                  <span>Domicilio</span>
+                </label>
+                @if (formularioNuevo.controls.tipoPres.touched && formularioNuevo.controls.tipoPres.invalid) {
+                  <div class="w-100 text-danger texto-error">Selecciona el tipo de préstamo.</div>
+                }
+              </div>
+            </div>
+
+            <div class="row mb-3 align-items-center">
+              <label for="prestamo-nuevo-estudiante" class="col-sm-4 col-form-label text-sm-end fw-bold etiqueta-sitio">
+                Estudiante:
+              </label>
+              <div class="col-sm-8">
+                <select id="prestamo-nuevo-estudiante"
+                        class="form-select form-select-sm input-retro"
+                        formControlName="ci">
+                  <option [ngValue]="null">Seleccionar estudiante...</option>
+                  @for (estudiante of estudiantesDisponibles(); track estudiante.ci) {
+                    <option [ngValue]="estudiante.ci">
+                      {{ nombreCompletoEstudiante(estudiante) }} — CI: {{ estudiante.ci }}
+                    </option>
+                  }
+                </select>
+                @if (formularioNuevo.controls.ci.touched && formularioNuevo.controls.ci.invalid) {
+                  <div class="text-danger texto-error mt-1">Selecciona un estudiante con CI.</div>
+                }
+                @if (estudiantesDisponibles().length === 0) {
+                  <div class="mensaje-vacio-opciones-prestamo">
+                    No hay estudiantes activos con CI registrada.
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="detalle-formulario-prestamo">
+              <div class="encabezado-formulario-detalle-prestamo">
+                <h2>Detalle Ejemplares:</h2>
+                <button type="button" class="btn-agregar-fila-prestamo"
+                        title="Agregar otro ejemplar"
+                        [disabled]="ejemplaresDisponibles().length <= codigosInventario.length"
+                        (click)="agregarFilaEjemplar()">
+                  <i class="bi bi-plus-circle-fill" aria-hidden="true"></i>
+                </button>
+              </div>
+
+              @if (ejemplaresDisponibles().length === 0) {
+                <p class="mensaje-vacio-opciones-prestamo">
+                  No hay ejemplares activos y libres cuyo texto esté activo.
+                </p>
+              }
+
+              <div class="tabla-detalle-formulario-prestamo">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="col-numero-fila-prestamo">#</th>
+                      <th class="col-codinv-form-prestamo">Cod.Inv.</th>
+                      <th>Título Ejemplar</th>
+                      <th class="col-quitar-fila-prestamo">B</th>
+                    </tr>
+                  </thead>
+                  <tbody formArrayName="codigosInventario">
+                    @for (control of codigosInventario.controls; track control; let indice = $index) {
+                      <tr>
+                        <td class="col-numero-fila-prestamo">{{ indice + 1 }}</td>
+                        <td class="col-codinv-form-prestamo">
+                          {{ ejemplarSeleccionado(indice)?.codinv ?? '-' }}
+                        </td>
+                        <td>
+                          <select class="form-select form-select-sm input-retro"
+                                  [formControlName]="indice">
+                            <option [ngValue]="null">Seleccionar ejemplar...</option>
+                            @for (ejemplar of opcionesEjemplaresParaFila(indice); track ejemplar.codinv) {
+                              <option [ngValue]="ejemplar.codinv">
+                                {{ ejemplar.titulo }} ({{ ejemplar.codinv }})
+                              </option>
+                            }
+                          </select>
+                          @if (control.touched && control.invalid) {
+                            <div class="text-danger texto-error mt-1">Selecciona un ejemplar.</div>
+                          }
+                        </td>
+                        <td class="col-quitar-fila-prestamo">
+                          <button type="button" class="btn-quitar-fila-prestamo"
+                                  title="Quitar ejemplar"
+                                  [disabled]="codigosInventario.length <= 1"
+                                  (click)="eliminarFilaEjemplar(indice)">
+                            <i class="bi bi-x-circle-fill" aria-hidden="true"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="acciones-formulario-prestamo">
+              <button type="submit" class="btn btn-azul btn-sm px-4 me-2 fw-bold"
+                      [disabled]="formularioNuevo.invalid || guardandoNuevo()">
+                Guardar
+              </button>
+              <button type="button" class="btn btn-azul btn-sm px-4 fw-bold"
+                      (click)="cerrarModalFormulario()">Cancelar</button>
+            </div>
+          }
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div #modalConfirmacionNuevo class="modal fade" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 bg-transparent">
+      <div class="caja-modal">
+        <div class="px-4 py-4 text-center">
+          <p class="texto-confirmar">{{ preguntaConfirmacionNuevo() }}</p>
+          <button type="button" class="btn btn-azul btn-sm px-4 me-3 fw-bold"
+                  [disabled]="guardandoNuevo()" (click)="confirmarCreacionNuevo()">Aceptar</button>
+          <button type="button" class="btn btn-azul btn-sm px-4 fw-bold"
+                  [disabled]="guardandoNuevo()" (click)="cerrarConfirmacionNuevo()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div #modalBaja class="modal fade" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 bg-transparent">
+      <div class="caja-modal">
+        <div class="px-4 py-4 text-center">
+          <p class="texto-confirmar">{{ preguntaBaja() }}</p>
+          <button type="button" class="btn btn-azul btn-sm px-4 me-3 fw-bold"
+                  [disabled]="procesandoBaja()" (click)="confirmarBaja()">Aceptar</button>
+          <button type="button" class="btn btn-azul btn-sm px-4 fw-bold"
+                  (click)="cerrarModalBaja()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div #modalAviso class="modal fade" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content modal-notificacion"
+         [class.modal-notificacion-error]="avisoTipo() === 'error'">
+      <div class="modal-header border-0">
+        <h2 class="modal-title titulo-notificacion">{{ avisoTitulo() }}</h2>
+        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarAviso()"></button>
+      </div>
+      <div class="modal-body cuerpo-notificacion">
+        <i class="bi icono-notificacion"
+           [class.bi-check-circle-fill]="avisoTipo() === 'exito'"
+           [class.bi-x-circle-fill]="avisoTipo() === 'error'"
+           aria-hidden="true"></i>
+        <p>{{ avisoMensaje() }}</p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center">
+        <button type="button" class="btn btn-notificacion" (click)="cerrarAviso()">Aceptar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div #modalComprobante class="modal fade" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 bg-transparent">
+      <div class="caja-modal-sitio caja-modal-comprobante-prestamo">
+        @if (comprobante(); as recibo) {
+          <div class="zona-imprimible comprobante-prestamo">
+            <div class="encabezado-comprobante-prestamo">
+              <h2>Comprobante de Préstamo</h2>
+              <p>Nro. de préstamo: <strong>{{ recibo.codp }}</strong></p>
+            </div>
+            <dl class="datos-comprobante-prestamo">
+              <dt>Estudiante:</dt>
+              <dd>{{ recibo.estudiante }}</dd>
+              <dt>Fecha:</dt>
+              <dd>{{ formatearFecha(recibo.fecha) }}</dd>
+              <dt>Fecha inicio:</dt>
+              <dd>{{ formatearFecha(recibo.fini) }}</dd>
+              <dt>Fecha fin:</dt>
+              <dd>{{ formatearFecha(recibo.ffin) }}</dd>
+              <dt>Tipo de préstamo:</dt>
+              <dd>{{ etiquetaTipoPrestamo(recibo.tipoPres) }}</dd>
+            </dl>
+
+            <div class="tabla-gestion tabla-comprobante-prestamo">
+              <table>
+                <thead>
+                  <tr>
+                    <th>CodInv.</th>
+                    <th>Título Ejemplar</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (ejemplar of recibo.ejemplares; track ejemplar.codinv) {
+                    <tr>
+                      <td>{{ ejemplar.codinv }}</td>
+                      <td>{{ ejemplar.tituloEjemplar }}</td>
+                      <td>{{ ejemplar.estado === 1 ? 'Prestado' : 'Devuelto' }}</td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="3" class="mensaje-tabla">Sin ejemplares registrados.</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="zona-no-imprimible acciones-comprobante-prestamo">
+            <button type="button" class="btn btn-azul btn-sm px-4 me-2 fw-bold"
+                    (click)="imprimirComprobante()">Imprimir</button>
+            <button type="button" class="btn btn-azul btn-sm px-4 fw-bold"
+                    (click)="cerrarComprobante()">Cerrar</button>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

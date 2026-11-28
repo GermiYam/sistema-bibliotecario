@@ -1,0 +1,107 @@
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .zona-imprimible,
+  .zona-imprimible * {
+    visibility: visible;
+  }
+
+  .zona-imprimible {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 24px;
+    background-color: #ffffff;
+  }
+
+  .zona-imprimible .foto-detalle {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .zona-no-imprimible,
+  .modal-backdrop {
+    display: none !important;
+  }
+}
+
+.caja-modal {
+  border: 1.5px solid #222222 !important;
+  border-radius: 12px !important;
+  background-color: #e6e6e9 !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6) !important;
+  overflow: hidden !important;
+}
+
+.titulo-modal {
+  font-size: 14px;
+  font-weight: bold;
+  color: #000000 !important;
+}
+
+.linea-divisora {
+  border-top: 1.5px solid #222222 !important;
+  opacity: 1 !important;
+}
+
+.input-retro {
+  border: 1px solid #777777 !important;
+  border-radius: 2px !important;
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+.btn-azul {
+  background: linear-gradient(to bottom, #5b82d7 0%, #3b64c0 100%) !important;
+  color: white !important;
+  border: 1px solid #294898 !important;
+  border-radius: 6px !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+}
+
+.modal-notificacion {
+  border: 0;
+  border-radius: 10px;
+  background-color: #f5f1e6;
+  color: #1f4d3a;
+  box-shadow: 0 10px 25px rgba(31, 77, 58, 0.2);
+}
+
+.titulo-notificacion {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.cuerpo-notificacion {
+  padding: 8px 24px 12px;
+  text-align: center;
+}
+
+.cuerpo-notificacion p {
+  margin: 12px 0 0;
+  color: #365744;
+}
+
+.icono-notificacion {
+  color: #6f9b78;
+  font-size: 42px;
+}
+
+.modal-notificacion-error .icono-notificacion {
+  color: #b07d72;
+}
+
+.btn-notificacion {
+  border: 0;
+  background-color: #d9c9a3;
+  color: #1f4d3a;
+  font-weight: 600;
+  padding: 6px 28px;
+}
+
+.btn-notificacion:hover {
+  background-color: #cbb98c;
+}

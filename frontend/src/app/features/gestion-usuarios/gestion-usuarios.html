@@ -1,0 +1,421 @@
+<section class="ventana-gestion" aria-labelledby="titulo-gestion">
+  <div class="barra-titulo-gestion">
+    <h1 id="titulo-gestion">{{ nombreProceso() }} :</h1>
+    <button type="button" class="btn-nuevo-gestion" (click)="abrirNuevo()">
+      <i class="bi bi-plus-circle-fill" aria-hidden="true"></i>
+      <span>Nuevo Personal</span>
+    </button>
+  </div>
+
+  <div class="filtros-gestion">
+    <div class="filtro-texto-gestion">
+      <label for="filtro-nombre">Filtro:</label>
+      <input id="filtro-nombre"
+             type="text"
+             class="form-control form-control-sm input-retro"
+             [value]="filtroTexto()"
+             (keydown.enter)="buscarAlPresionarEnter($event)"
+             placeholder="Nombre + Apellidos">
+    </div>
+
+    <div class="filtro-tipo-gestion">
+      <label for="filtro-tipo">Tipo Personal</label>
+      <select id="filtro-tipo"
+              class="form-select form-select-sm input-retro"
+              [value]="filtroTipo()"
+              (change)="cambiarTipo($any($event.target).value)">
+        <option value="TODOS">Todos</option>
+        <option value="A">Administrativos</option>
+        <option value="P">Público</option>
+      </select>
+    </div>
+
+    <div class="filtro-estado-gestion" role="radiogroup" aria-label="Estado">
+      <label class="opcion-radio-gestion">
+        <input type="radio" name="estadoFiltro" value="1"
+               [checked]="filtroEstado() === '1'"
+               (change)="cambiarEstado('1')">
+        <span>Activos</span>
+      </label>
+      <label class="opcion-radio-gestion">
+        <input type="radio" name="estadoFiltro" value="0"
+               [checked]="filtroEstado() === '0'"
+               (change)="cambiarEstado('0')">
+        <span>Bajas</span>
+      </label>
+      <label class="opcion-radio-gestion">
+        <input type="radio" name="estadoFiltro" value="TODOS"
+               [checked]="filtroEstado() === 'TODOS'"
+               (change)="cambiarEstado('TODOS')">
+        <span>Todos</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="tabla-gestion">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-foto">Foto</th>
+          <th class="col-nombre">Apellidos y Nombres</th>
+          <th class="col-icono">Estado</th>
+          <th class="col-icono">M</th>
+          <th class="col-icono">B</th>
+          <th class="col-icono">H</th>
+          <th class="col-icono">V</th>
+          <th class="col-icono">K</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (cargando()) {
+          <tr>
+            <td colspan="8" class="mensaje-tabla">Cargando...</td>
+          </tr>
+        } @else if (personas().length === 0) {
+          <tr>
+            <td colspan="8" class="mensaje-tabla">No se encontraron personas.</td>
+          </tr>
+        } @else {
+          @for (persona of personas(); track persona.codper) {
+            <tr>
+              <td class="col-foto">
+                <img class="miniatura-gestion"
+                     [src]="fotoDe(persona)"
+                     alt="Foto de {{ apellidosYNombres(persona) }}">
+              </td>
+              <td class="col-nombre">{{ apellidosYNombres(persona) }}</td>
+              <td class="col-icono">
+                @if (persona.estado === 1) {
+                  <i class="bi bi-hand-thumbs-up-fill icono-estado-activo" title="Activo" aria-hidden="true"></i>
+                } @else {
+                  <i class="bi bi-hand-thumbs-down-fill icono-estado-baja" title="Dado de baja" aria-hidden="true"></i>
+                }
+              </td>
+              <td class="col-icono">
+                <button type="button" class="btn-icono-gestion" title="Modificar datos"
+                        (click)="abrirModificar(persona)">
+                  <i class="bi bi-pencil-square icono-modificar" aria-hidden="true"></i>
+                </button>
+              </td>
+              <td class="col-icono">
+                <button type="button" class="btn-icono-gestion" title="Dar de baja"
+                        [disabled]="persona.estado !== 1"
+                        (click)="abrirConfirmarBaja(persona)">
+                  <i class="bi bi-trash-fill icono-baja" aria-hidden="true"></i>
+                </button>
+              </td>
+              <td class="col-icono">
+                <button type="button" class="btn-icono-gestion" title="Habilitar"
+                        [disabled]="persona.estado !== 0"
+                        (click)="abrirConfirmarHabilitar(persona)">
+                  <i class="bi bi-arrow-repeat icono-habilitar" aria-hidden="true"></i>
+                </button>
+              </td>
+              <td class="col-icono">
+                <button type="button" class="btn-icono-gestion" title="Ver / imprimir datos"
+                        (click)="abrirVer(persona)">
+                  <i class="bi bi-printer-fill icono-ver" aria-hidden="true"></i>
+                </button>
+              </td>
+              <td class="col-icono">
+                @if (persona.tieneUsuario === 1) {
+                  <button type="button" class="btn-icono-gestion" title="Modificar datos de acceso"
+                          (click)="abrirModificarAcceso(persona)">
+                    <i class="bi bi-lock-fill icono-clave-si" aria-hidden="true"></i>
+                  </button>
+                } @else {
+                  <button type="button" class="btn-icono-gestion" title="Asignar datos de acceso"
+                          (click)="abrirAsignar(persona)">
+                    <i class="bi bi-unlock-fill icono-clave-no" aria-hidden="true"></i>
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (totalPaginas() > 1) {
+    <nav class="paginador-gestion" aria-label="Paginación">
+      <button type="button" class="btn-pagina" title="Primera página"
+              [disabled]="pagina() === 0" (click)="irAPagina(0)">&lt;&lt;</button>
+      @for (p of paginasVisibles(); track p) {
+        <button type="button" class="btn-pagina"
+                [class.pagina-actual]="p === pagina()"
+                (click)="irAPagina(p)">{{ p + 1 }}</button>
+      }
+      <button type="button" class="btn-pagina" title="Última página"
+              [disabled]="pagina() >= totalPaginas() - 1"
+              (click)="irAPagina(totalPaginas() - 1)">&gt;&gt;</button>
+    </nav>
+  }
+</section>
+
+<div #modalPersona class="modal fade" id="modalPersona" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 bg-transparent">
+      <div class="caja-modal-sitio">
+        <div class="barra-titulo-modal-sitio">
+          <span>{{ modoFormulario() === 'nuevo' ? 'Adicionar Nueva Persona..' : 'Modificar datos del Personal..' }}</span>
+        </div>
+
+        <form [formGroup]="personaForm" (ngSubmit)="pedirConfirmacion()" class="px-4 pb-3">
+          <div class="row mb-2 align-items-center">
+            <label for="persona-cedula" class="col-4 col-form-label text-end fw-bold etiqueta-sitio">Cédula</label>
+            <div class="col-7">
+              <input id="persona-cedula" type="text" inputmode="numeric" class="form-control form-control-sm input-retro" formControlName="cedula">
+            </div>
+          </div>
+
+          <div class="row mb-2 align-items-center">
+            <label for="persona-nombre" class="col-4 col-form-label text-end fw-bold etiqueta-sitio">Nombre:</label>
+            <div class="col-7">
+              <input id="persona-nombre" type="text" class="form-control form-control-sm input-retro" formControlName="nombre">
+            </div>
+          </div>
+
+          <div class="row mb-2 align-items-center">
+            <label for="persona-ap" class="col-4 col-form-label text-end fw-bold etiqueta-sitio">Ap. Paterno:</label>
+            <div class="col-7">
+              <input id="persona-ap" type="text" class="form-control form-control-sm input-retro" formControlName="ap">
+            </div>
+          </div>
+
+          <div class="row mb-2 align-items-center">
+            <label for="persona-am" class="col-4 col-form-label text-end fw-bold etiqueta-sitio">Ap. Materno</label>
+            <div class="col-7">
+              <input id="persona-am" type="text" class="form-control form-control-sm input-retro" formControlName="am">
+            </div>
+          </div>
+
+          <div class="row mb-2 align-items-center">
+            <span class="col-4 col-form-label text-end fw-bold etiqueta-sitio">Género:</span>
+            <div class="col-7 d-flex align-items-center gap-4">
+              <label class="opcion-genero">
+                <input type="radio" value="M" formControlName="genero">
+                <span>Masculino</span>
+              </label>
+              <label class="opcion-genero">
+                <input type="radio" value="F" formControlName="genero">
+                <span>Femenino</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="row mb-2 align-items-center">
+            <label for="persona-tipoper" class="col-4 col-form-label text-end fw-bold etiqueta-sitio">Tipo Personal:</label>
+            <div class="col-7">
+              <select id="persona-tipoper" class="form-select form-select-sm input-retro" formControlName="tipoper">
+                <option value="A">Administrativo</option>
+                <option value="P">Público</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row mb-2 align-items-center">
+            <label for="persona-foto" class="col-4 col-form-label text-end fw-bold etiqueta-sitio">Foto:</label>
+            <div class="col-8 d-flex align-items-center gap-2">
+              <input type="text" class="form-control form-control-sm input-retro"
+                     [value]="nombreArchivoFoto()" readonly>
+              <button type="button" class="btn btn-azul btn-sm fw-bold px-2" (click)="fotoInput.click()">Browse</button>
+              <input #fotoInput id="persona-foto" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="d-none" (change)="seleccionarFoto($event)">
+            </div>
+          </div>
+
+          @if (errorFoto()) {
+            <div class="row">
+              <div class="col-4"></div>
+              <div class="col-8 text-danger texto-error">{{ errorFoto() }}</div>
+            </div>
+          }
+
+          <div class="row mb-3 align-items-start">
+            <div class="col-4"></div>
+            <div class="col-7">
+              <table class="tabla-telefonos">
+                <thead>
+                  <tr>
+                    <th colspan="2">Número Telefónico</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (tel of telefonosArray.controls; track $index) {
+                    <tr>
+                      <td>
+                        <input type="text" class="form-control form-control-sm input-retro" [formControl]="tel">
+                      </td>
+                      <td class="col-accion-tel">
+                        <button type="button" class="btn-quitar-tel" title="Quitar teléfono"
+                                (click)="quitarTelefono($index)">−</button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="2">
+                      <button type="button" class="btn-agregar-tel" title="Agregar teléfono"
+                              (click)="agregarTelefono()">+</button>
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="text-center mt-4">
+            <button type="submit" class="btn btn-azul btn-sm px-4 me-3 fw-bold"
+                    [disabled]="personaForm.invalid || guardando()">
+              {{ modoFormulario() === 'nuevo' ? 'Guardar' : 'Modificar' }}
+            </button>
+            <button type="button" class="btn btn-azul btn-sm px-4 fw-bold" (click)="cerrarModalPersona()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div #modalUsuario class="modal fade" id="modalUsuario" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 bg-transparent">
+      <div class="caja-modal-sitio">
+        <div class="barra-titulo-modal-sitio">
+          <span>{{ modoUsuario() === 'asignar' ? 'Asignar Datos de Acceso' : 'Modificar Datos de Acceso' }}</span>
+        </div>
+
+        <form [formGroup]="usuarioForm" (ngSubmit)="pedirConfirmacionUsuario()" class="px-4 pb-3">
+          <p class="nombre-persona-usu">{{ nombrePersonaUsuario() }}</p>
+
+          <div class="row mb-2 align-items-center">
+            <label for="usuario-login" class="col-4 col-form-label text-end fw-bold etiqueta-sitio">Nombre del Usuario:</label>
+            <div class="col-7">
+              <input id="usuario-login" type="text" maxlength="15" class="form-control form-control-sm input-retro"
+                     formControlName="login" [readonly]="modoUsuario() === 'modificar'">
+            </div>
+          </div>
+
+          <div class="row mb-2 align-items-center">
+            <label for="usuario-password" class="col-4 col-form-label text-end fw-bold etiqueta-sitio">Password:</label>
+            <div class="col-7">
+              <input id="usuario-password" type="password" class="form-control form-control-sm input-retro" formControlName="password">
+            </div>
+          </div>
+
+          <div class="row mb-2 align-items-center">
+            <label for="usuario-repetir" class="col-4 col-form-label text-end fw-bold etiqueta-sitio">Repetir Password:</label>
+            <div class="col-7">
+              <input id="usuario-repetir" type="password" class="form-control form-control-sm input-retro" formControlName="repetir">
+            </div>
+          </div>
+
+          <div class="text-center mt-4">
+            <button type="submit" class="btn btn-azul btn-sm px-4 me-3 fw-bold"
+                    [disabled]="usuarioForm.invalid || guardandoUsuario()">
+              {{ modoUsuario() === 'asignar' ? 'Guardar' : 'Modificar' }}
+            </button>
+            <button type="button" class="btn btn-azul btn-sm px-4 fw-bold" (click)="cerrarModalUsuario()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div #modalVer class="modal fade" id="modalVer" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 bg-transparent">
+      <div class="caja-modal">
+        <div class="px-3 pt-3 pb-1">
+          <span class="titulo-modal">Datos del Personal</span>
+        </div>
+        <hr class="linea-divisora m-0 mb-3">
+
+        <div class="px-4 pb-3">
+          @if (detalleVer()) {
+            <div class="zona-imprimible">
+              <div class="text-center mb-3">
+                <img class="foto-detalle"
+                     [src]="fotoDetalle()"
+                     alt="Foto del personal">
+              </div>
+              <dl class="lista-detalle">
+                <dt>Apellidos y Nombres:</dt>
+                <dd>{{ detalleVer()!.ap }} {{ detalleVer()!.am }}, {{ detalleVer()!.nombre }}</dd>
+                <dt>Cédula:</dt>
+                <dd>{{ detalleVer()!.cedula ?? '-' }}</dd>
+                <dt>Género:</dt>
+                <dd>{{ detalleVer()!.genero === 'M' ? 'Masculino' : 'Femenino' }}</dd>
+                <dt>Tipo Personal:</dt>
+                <dd>{{ etiquetaTipo(detalleVer()!.tipoper) }}</dd>
+                <dt>Estado:</dt>
+                <dd>{{ detalleVer()!.estado === 1 ? 'Activo' : 'Dado de baja' }}</dd>
+                <dt>Teléfonos:</dt>
+                <dd>{{ detalleVer()!.telefonos.length ? detalleVer()!.telefonos.join(', ') : '-' }}</dd>
+              </dl>
+            </div>
+          }
+
+          <div class="text-center mt-4 zona-no-imprimible">
+            <button type="button" class="btn btn-azul btn-sm px-4 me-3 fw-bold" (click)="imprimirDetalle()">Imprimir</button>
+            <button type="button" class="btn btn-azul btn-sm px-4 fw-bold" (click)="cerrarModalVer()">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div #modalConfirmar class="modal fade" id="modalConfirmar" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 bg-transparent">
+      <div class="caja-modal">
+        <div class="px-4 py-4 text-center">
+          <p class="texto-confirmar">{{ preguntaConfirmar() }}</p>
+          <button type="button" class="btn btn-azul btn-sm px-4 me-3 fw-bold"
+                  [disabled]="guardando() || guardandoUsuario()" (click)="confirmarGuardado()">Aceptar</button>
+          <button type="button" class="btn btn-azul btn-sm px-4 fw-bold" (click)="cancelarConfirmacion()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div #modalEstado class="modal fade" id="modalEstado" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 bg-transparent">
+      <div class="caja-modal-sitio">
+        <div class="px-4 py-4 text-center">
+          <p class="texto-confirmar-sitio">{{ preguntaEstado() }}</p>
+          <button type="button" class="btn btn-azul btn-sm px-4 me-3 fw-bold"
+                  [disabled]="procesandoEstado()" (click)="confirmarEstado()">Aceptar</button>
+          <button type="button" class="btn btn-azul btn-sm px-4 fw-bold" (click)="cerrarModalEstado()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div #modalAviso class="modal fade" id="modalAviso" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content modal-notificacion"
+         [class.modal-notificacion-error]="avisoTipo() === 'error'">
+      <div class="modal-header border-0">
+        <h2 class="modal-title titulo-notificacion">{{ avisoTitulo() }}</h2>
+        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarAviso()"></button>
+      </div>
+      <div class="modal-body cuerpo-notificacion">
+        <i class="bi icono-notificacion"
+           [class.bi-check-circle-fill]="avisoTipo() === 'exito'"
+           [class.bi-x-circle-fill]="avisoTipo() === 'error'"
+           aria-hidden="true"></i>
+        <p>{{ avisoMensaje() }}</p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center">
+        <button type="button" class="btn btn-notificacion" (click)="cerrarAviso()">Aceptar</button>
+      </div>
+    </div>
+  </div>
+</div>

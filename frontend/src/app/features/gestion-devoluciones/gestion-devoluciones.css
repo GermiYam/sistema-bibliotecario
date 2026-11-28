@@ -1,0 +1,200 @@
+.filtros-devoluciones {
+  align-items: flex-end;
+  gap: 14px 18px;
+}
+
+.filtro-fecha-devolucion,
+.filtro-numero-devolucion {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.filtro-fecha-devolucion label,
+.filtro-numero-devolucion label {
+  color: #1F4D3A;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.filtro-fecha-devolucion input {
+  width: 145px;
+}
+
+.filtro-numero-devolucion input {
+  width: 105px;
+}
+
+.filtro-estudiante-devolucion input {
+  width: 190px;
+}
+
+.opciones-clasificacion-devolucion {
+  margin-left: auto;
+}
+
+.tabla-devoluciones {
+  overflow-x: auto;
+}
+
+.tabla-devoluciones table {
+  min-width: 920px;
+}
+
+.col-seleccion-devolucion,
+.col-estado-devolucion,
+.col-estado-detalle-devolucion {
+  width: 62px;
+  text-align: center;
+}
+
+.col-codpres-devolucion {
+  width: 100px;
+  text-align: center;
+}
+
+.col-fecha-devolucion {
+  width: 112px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.col-estudiante-devolucion-tabla {
+  min-width: 190px;
+  text-align: left;
+}
+
+.col-tipo-devolucion {
+  min-width: 98px;
+  text-align: center;
+}
+
+.selector-devolucion {
+  width: 18px;
+  height: 18px;
+  accent-color: #1F4D3A;
+  cursor: pointer;
+}
+
+.fila-devolucion-seleccionada {
+  background-color: #e5d8ba !important;
+  font-weight: 700;
+}
+
+.seccion-detalle-devoluciones {
+  margin-top: 12px;
+  border-top: 1px solid #D9C9A3;
+  padding: 12px 16px 4px;
+}
+
+.encabezado-detalle-devoluciones {
+  text-align: center;
+  padding: 4px 16px 8px;
+}
+
+.encabezado-detalle-devoluciones h2 {
+  margin: 0 0 5px;
+  color: #1F4D3A;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.encabezado-detalle-devoluciones p {
+  margin: 0;
+  color: #333333;
+  font-size: 12px;
+}
+
+.tabla-detalle-devoluciones {
+  max-width: 720px;
+  margin: 0 auto;
+  overflow-x: auto;
+}
+
+.tabla-detalle-devoluciones table {
+  min-width: 480px;
+}
+
+.col-codinv-devolucion {
+  width: 120px;
+  text-align: center;
+}
+
+.col-titulo-devolucion {
+  min-width: 250px;
+  text-align: left;
+}
+
+.selector-ejemplar-devolucion {
+  width: 20px;
+  height: 20px;
+  accent-color: #1F4D3A;
+  cursor: pointer;
+}
+
+.selector-ejemplar-devolucion:disabled {
+  cursor: default;
+}
+
+.acciones-devolucion {
+  display: flex;
+  justify-content: center;
+  margin: 14px 0 4px;
+}
+
+.btn-guardar-devolucion {
+  border: 1px solid #1F4D3A;
+  border-radius: 5px;
+  padding: 8px 20px;
+  color: #ffffff;
+  background: #1F4D3A;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.btn-guardar-devolucion:hover:not(:disabled) {
+  background: #246b46;
+}
+
+.btn-guardar-devolucion:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.modal-confirmacion-devolucion {
+  width: calc(100% - 32px);
+  max-width: 360px;
+}
+
+@media (max-width: 767.98px) {
+  .filtros-devoluciones {
+    align-items: stretch;
+  }
+
+  .filtro-fecha-devolucion,
+  .filtro-numero-devolucion,
+  .filtro-estudiante-devolucion {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .filtro-fecha-devolucion input,
+  .filtro-numero-devolucion input,
+  .filtro-estudiante-devolucion input {
+    flex: 1;
+    max-width: none;
+  }
+
+  .opciones-clasificacion-devolucion {
+    margin-left: 0;
+    flex-wrap: wrap;
+  }
+
+  .encabezado-detalle-devoluciones h2 {
+    letter-spacing: 2px;
+  }
+}
+

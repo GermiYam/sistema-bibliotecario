@@ -1,0 +1,59 @@
+<header class="franja-superior">
+  <div class="area-1-logo">
+    <button type="button"
+            class="boton-menu-hamburguesa"
+            [attr.aria-expanded]="menuMovilAbierto"
+            aria-controls="menu-principal"
+            [attr.aria-label]="menuMovilAbierto ? 'Cerrar menú principal' : 'Abrir menú principal'"
+            (click)="menuMovilAlternado.emit()">
+      <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
+
+    <img src="/img/logo.svg"
+         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+         alt="Logo"
+         class="imagen-logo">
+
+    <div class="d-flex align-items-center text-white" style="display: none;">
+      <div class="lh-1">
+        <div class="fw-bold" style="font-size: 13px; letter-spacing: 1px;">BIBLIOTECA</div>
+        <small style="font-size: 9px; color: #D9C9A3;">UAJMS</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="franja-derecha-superior">
+    <div class="fecha-literal-centro">
+      {{ authService.fechaLiteral() }}
+    </div>
+
+    <div class="usuario-derecha">
+      <label for="select-roles" class="small fw-bold mb-0 label-roles">Roles:</label>
+
+      <select id="select-roles"
+              class="select-roles-b1"
+              #miSelect
+              (change)="cambiarRol(miSelect.value)">
+        @for (rol of authService.rolesActivos(); track rol) {
+          <option [value]="rol" [selected]="rol === authService.rolSeleccionado()">
+            {{ nombreVisibleRol(rol) }}
+          </option>
+        } @empty {
+          <option value="" disabled selected>
+            {{ authService.estaConectado() ? 'Consulta' : 'Invitado' }}
+          </option>
+        }
+      </select>
+
+      <button type="button"
+              class="icono-usuario-circulo"
+              (click)="dialogoUsuarioAlternado.emit()"
+              title="Opciones de Usuario"
+              aria-label="Opciones de usuario">
+        <img [src]="fotoService.fotoUrl()"
+             alt="Fotografía de perfil"
+             class="w-100 h-100 rounded-circle object-fit-cover">
+      </button>
+    </div>
+  </div>
+</header>

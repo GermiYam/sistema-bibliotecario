@@ -1,0 +1,210 @@
+<section class="ventana-gestion" aria-labelledby="titulo-anulacion-devoluciones">
+  <div class="barra-titulo-gestion">
+    <h1 id="titulo-anulacion-devoluciones">{{ nombreProceso() }} :</h1>
+  </div>
+
+  <div class="filtros-gestion filtros-anulacion-devoluciones">
+    <div class="filtro-fecha-anulacion">
+      <label for="anulacion-fecha-inicio">Fecha Inicio:</label>
+      <input id="anulacion-fecha-inicio" type="date"
+             class="form-control form-control-sm input-retro"
+             [value]="filtroFechaInicio()" (change)="cambiarFechaInicio($event)">
+    </div>
+
+    <div class="filtro-fecha-anulacion">
+      <label for="anulacion-fecha-fin">Fecha Fin:</label>
+      <input id="anulacion-fecha-fin" type="date"
+             class="form-control form-control-sm input-retro"
+             [value]="filtroFechaFin()" (change)="cambiarFechaFin($event)">
+    </div>
+
+    <div class="filtro-texto-gestion filtro-estudiante-anulacion">
+      <label for="anulacion-estudiante">Estudiante:</label>
+      <input id="anulacion-estudiante" type="text"
+             class="form-control form-control-sm input-retro"
+             [value]="filtroEstudiante()"
+             (keydown.enter)="buscarEstudianteAlPresionarEnter($event)"
+             placeholder="Nombre y apellido">
+    </div>
+
+    <div class="filtro-estado-gestion opciones-estado-anulacion"
+         role="radiogroup" aria-label="Estado de las devoluciones">
+      <label class="opcion-radio-gestion">
+        <input type="radio" name="estadoAnulacion" value="1"
+               [checked]="filtroEstado() === '1'" (change)="cambiarEstado('1')">
+        <span>Activos</span>
+      </label>
+      <label class="opcion-radio-gestion">
+        <input type="radio" name="estadoAnulacion" value="0"
+               [checked]="filtroEstado() === '0'" (change)="cambiarEstado('0')">
+        <span>Bajas</span>
+      </label>
+      <label class="opcion-radio-gestion">
+        <input type="radio" name="estadoAnulacion" value="TODOS"
+               [checked]="filtroEstado() === 'TODOS'" (change)="cambiarEstado('TODOS')">
+        <span>Todos</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="tabla-gestion tabla-anulacion-devoluciones">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-seleccion-anulacion">#</th>
+          <th class="col-codd-anulacion">Cod.Dev.</th>
+          <th class="col-fecha-anulacion">Fecha</th>
+          <th class="col-estudiante-anulacion-tabla">Estudiante</th>
+          <th class="col-codp-anulacion">Cod.Pres.</th>
+          <th class="col-estado-anulacion">Estado</th>
+          <th class="col-baja-anulacion" title="Anular devolución">B</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (cargandoDevoluciones()) {
+          <tr><td colspan="7" class="mensaje-tabla">Cargando devoluciones...</td></tr>
+        } @else if (devoluciones().length === 0) {
+          <tr><td colspan="7" class="mensaje-tabla">No se encontraron devoluciones.</td></tr>
+        } @else {
+          @for (devolucion of devoluciones(); track devolucion.codd) {
+            <tr [class.fila-anulacion-seleccionada]="devolucionSeleccionada()?.codd === devolucion.codd">
+              <td class="col-seleccion-anulacion">
+                <input type="radio" name="devolucionSeleccionada"
+                       class="selector-anulacion"
+                       [checked]="devolucionSeleccionada()?.codd === devolucion.codd"
+                       [attr.aria-label]="'Seleccionar devolución ' + devolucion.codd"
+                       (change)="seleccionarDevolucion(devolucion)">
+              </td>
+              <td class="col-codd-anulacion">{{ devolucion.codd }}</td>
+              <td class="col-fecha-anulacion">{{ formatearFecha(devolucion.fecha) }}</td>
+              <td class="col-estudiante-anulacion-tabla">{{ devolucion.estudiante }}</td>
+              <td class="col-codp-anulacion">{{ devolucion.codp }}</td>
+              <td class="col-estado-anulacion">
+                @if (devolucion.estado === 1) {
+                  <i class="bi bi-hand-thumbs-up-fill icono-estado-activo"
+                     title="Activa" aria-label="Activa"></i>
+                } @else {
+                  <i class="bi bi-hand-thumbs-down-fill icono-estado-baja"
+                     title="Anulada" aria-label="Anulada"></i>
+                }
+              </td>
+              <td class="col-baja-anulacion">
+                <button type="button" class="btn-icono-gestion"
+                        [title]="devolucion.tienePrestamoPosterior
+                          ? 'No se puede anular: un ejemplar fue usado en un préstamo posterior'
+                          : 'Anular devolución'"
+                        [attr.aria-label]="devolucion.tienePrestamoPosterior
+                          ? 'No se puede anular esta devolución'
+                          : 'Anular devolución ' + devolucion.codd"
+                        [disabled]="devolucion.estado !== 1
+                          || devolucion.tienePrestamoPosterior"
+                        (click)="solicitarAnulacion(devolucion)">
+                  <i class="bi bi-trash-fill icono-baja" aria-hidden="true"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (totalPaginasDevoluciones() > 1) {
+    <nav class="paginador-gestion" aria-label="Paginación de devoluciones">
+      <button type="button" class="btn-pagina" title="Primera página"
+              [disabled]="paginaDevoluciones() === 0"
+              (click)="irAPaginaDevoluciones(0)">&lt;&lt;</button>
+      @for (pagina of paginasDevolucionesVisibles(); track pagina) {
+        <button type="button" class="btn-pagina"
+                [class.pagina-actual]="pagina === paginaDevoluciones()"
+                (click)="irAPaginaDevoluciones(pagina)">{{ pagina + 1 }}</button>
+      }
+      <button type="button" class="btn-pagina" title="Última página"
+              [disabled]="esUltimaPaginaDevoluciones()"
+              (click)="irAPaginaDevoluciones(totalPaginasDevoluciones() - 1)">&gt;&gt;</button>
+    </nav>
+  }
+
+  @if (devolucionSeleccionada(); as devolucion) {
+    <section class="seccion-detalle-anulacion" aria-labelledby="titulo-detalle-anulacion">
+      <div class="encabezado-detalle-anulacion">
+        <h2 id="titulo-detalle-anulacion">Detalle de Devoluciones:</h2>
+        <p>Devolución: <strong>{{ devolucion.codd }}</strong>
+          <span aria-hidden="true"> · </span>
+          Préstamo: <strong>{{ devolucion.codp }}</strong></p>
+      </div>
+
+      <div class="tabla-gestion tabla-detalle-anulacion">
+        <table>
+          <thead>
+            <tr><th class="col-titulo-ejemplar-anulacion">Título Ejemplar</th></tr>
+          </thead>
+          <tbody>
+            @if (cargandoDetalle()) {
+              <tr><td class="mensaje-tabla">Cargando detalle...</td></tr>
+            } @else if (detalle().length === 0) {
+              <tr><td class="mensaje-tabla">Esta devolución no tiene ejemplares registrados.</td></tr>
+            } @else {
+              @for (ejemplar of detalle(); track ejemplar.codinv) {
+                <tr><td class="col-titulo-ejemplar-anulacion">{{ ejemplar.tituloEjemplar }}</td></tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (totalPaginasDetalle() > 1) {
+        <nav class="paginador-gestion" aria-label="Paginación del detalle de devolución">
+          <button type="button" class="btn-pagina" title="Primera página"
+                  [disabled]="paginaDetalle() === 0" (click)="irAPaginaDetalle(0)">&lt;&lt;</button>
+          @for (pagina of paginasDetalleVisibles(); track pagina) {
+            <button type="button" class="btn-pagina"
+                    [class.pagina-actual]="pagina === paginaDetalle()"
+                    (click)="irAPaginaDetalle(pagina)">{{ pagina + 1 }}</button>
+          }
+          <button type="button" class="btn-pagina" title="Última página"
+                  [disabled]="esUltimaPaginaDetalle()"
+                  (click)="irAPaginaDetalle(totalPaginasDetalle() - 1)">&gt;&gt;</button>
+        </nav>
+      }
+    </section>
+  }
+</section>
+
+<div #modalAnulacion class="modal fade" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 bg-transparent">
+      <div class="caja-modal">
+        <div class="px-4 py-4 text-center">
+          <p class="texto-confirmar">{{ preguntaAnulacion() }}</p>
+          <button type="button" class="btn btn-azul btn-sm px-4 me-3 fw-bold"
+                  [disabled]="procesandoAnulacion()" (click)="confirmarAnulacion()">Aceptar</button>
+          <button type="button" class="btn btn-azul btn-sm px-4 fw-bold"
+                  [disabled]="procesandoAnulacion()" (click)="cerrarConfirmacionAnulacion()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div #modalAviso class="modal fade" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content modal-notificacion"
+         [class.modal-notificacion-error]="avisoTipo() === 'error'">
+      <div class="modal-header border-0">
+        <h2 class="modal-title titulo-notificacion">{{ avisoTitulo() }}</h2>
+        <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrarAviso()"></button>
+      </div>
+      <div class="modal-body cuerpo-notificacion">
+        <i class="bi icono-notificacion"
+           [class.bi-check-circle-fill]="avisoTipo() === 'exito'"
+           [class.bi-x-circle-fill]="avisoTipo() === 'error'"
+           aria-hidden="true"></i>
+        <p>{{ avisoMensaje() }}</p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center">
+        <button type="button" class="btn btn-notificacion" (click)="cerrarAviso()">Aceptar</button>
+      </div>
+    </div>
+  </div>
+</div>

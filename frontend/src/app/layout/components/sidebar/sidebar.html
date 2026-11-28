@@ -1,0 +1,89 @@
+@if (menuMovilAbierto) {
+  <button type="button"
+          class="fondo-menu-movil"
+          aria-label="Cerrar menú principal"
+          (click)="menuMovilCerrado.emit()"></button>
+}
+
+<aside id="menu-principal"
+       class="area-3-menu"
+       [class.menu-movil-abierto]="menuMovilAbierto">
+  @if (authService.estaConectado()) {
+    <div class="etiqueta-menu-vertical">Menú principal</div>
+
+    @for (menu of menus; track menu.codm) {
+      <div class="caja-grupo-b2"
+           [class.grupo-menu-abierto]="grupoMenuAbierto === menu.nombre"
+           (mouseenter)="grupoMenuSeleccionado.emit(menu.nombre)">
+        <button type="button"
+                class="cabecera-grupo-b2"
+                [attr.aria-expanded]="grupoMenuAbierto === menu.nombre"
+                (click)="grupoMenuAlternado.emit(menu.nombre)">
+          <i [class]="iconoMenu(menu.nombre) + ' icono-grupo-menu'" aria-hidden="true"></i>
+          <span class="titulo-grupo-texto">{{ menu.nombre }}</span>
+        </button>
+
+        <div class="cuerpo-opciones-b2">
+          @for (proceso of menu.procesos; track proceso.codp) {
+            @if (proceso.estado === 1) {
+              <a [routerLink]="proceso.enlace"
+                 [state]="{ nombreProceso: proceso.nombre }"
+                 class="enlace-opcion-b2"
+                 (click)="menuMovilCerrado.emit()">
+                {{ proceso.nombre }}
+              </a>
+            }
+          }
+        </div>
+      </div>
+    }
+  } @else {
+    <div class="etiqueta-menu-vertical">Menú principal</div>
+    <div class="informacion-invitado" aria-label="Información para invitados">
+      <section class="caja-grupo-b2 tarjeta-invitado">
+        <h2 class="cabecera-grupo-b2 encabezado-tarjeta-invitado">
+          <i class="bi bi-person-badge-fill icono-grupo-menu" aria-hidden="true"></i>
+          <span class="titulo-grupo-texto">Bienvenido</span>
+        </h2>
+        <div class="cuerpo-invitado">
+          <p>Estás navegando como <strong>invitado</strong>. Consulta el catálogo, revisa la disponibilidad física y abre los documentos digitales disponibles.</p>
+        </div>
+      </section>
+
+      <section class="caja-grupo-b2 tarjeta-invitado">
+        <h2 class="cabecera-grupo-b2 encabezado-tarjeta-invitado">
+          <i class="bi bi-box-arrow-in-right icono-grupo-menu" aria-hidden="true"></i>
+          <span class="titulo-grupo-texto">¿Cómo iniciar sesión?</span>
+        </h2>
+        <div class="cuerpo-invitado">
+          <p>Abre tu perfil, arriba a la derecha, y selecciona <strong>Conectarse</strong>. Ingresa las credenciales asignadas por la biblioteca para acceder a las gestiones disponibles.</p>
+        </div>
+      </section>
+
+      <section class="caja-grupo-b2 tarjeta-invitado">
+        <h2 class="cabecera-grupo-b2 encabezado-tarjeta-invitado">
+          <i class="bi bi-clock-history icono-grupo-menu" aria-hidden="true"></i>
+          <span class="titulo-grupo-texto">Horario de atención</span>
+        </h2>
+        <div class="cuerpo-invitado horario-invitado">
+          <p><strong>Lunes a viernes</strong><span>08:00 – 20:00</span></p>
+          <p><strong>Sábados</strong><span>08:00 – 12:00</span></p>
+        </div>
+      </section>
+
+      <section class="caja-grupo-b2 tarjeta-invitado">
+        <h2 class="cabecera-grupo-b2 encabezado-tarjeta-invitado">
+          <i class="bi bi-journal-bookmark-fill icono-grupo-menu" aria-hidden="true"></i>
+          <span class="titulo-grupo-texto">Servicios</span>
+        </h2>
+        <div class="cuerpo-invitado">
+          <ul class="servicios-invitado">
+            <li>Consulta del catálogo físico y digital</li>
+            <li>Préstamo y devolución en biblioteca</li>
+            <li>Sala de lectura</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  }
+</aside>

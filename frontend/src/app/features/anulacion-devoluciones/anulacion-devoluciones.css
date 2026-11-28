@@ -1,0 +1,140 @@
+.filtros-anulacion-devoluciones {
+  align-items: flex-end;
+  gap: 14px 20px;
+}
+
+.filtro-fecha-anulacion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filtro-fecha-anulacion label {
+  color: #1F4D3A;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.filtro-fecha-anulacion input {
+  width: 145px;
+}
+
+.filtro-estudiante-anulacion input {
+  width: 210px;
+}
+
+.opciones-estado-anulacion {
+  margin-left: auto;
+}
+
+.tabla-anulacion-devoluciones {
+  overflow-x: auto;
+}
+
+.tabla-anulacion-devoluciones table {
+  min-width: 850px;
+}
+
+.col-seleccion-anulacion,
+.col-estado-anulacion,
+.col-baja-anulacion {
+  width: 58px;
+  text-align: center;
+}
+
+.col-codd-anulacion,
+.col-codp-anulacion {
+  width: 100px;
+  text-align: center;
+}
+
+.col-fecha-anulacion {
+  width: 120px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.col-estudiante-anulacion-tabla {
+  min-width: 220px;
+  text-align: left;
+}
+
+.selector-anulacion {
+  width: 18px;
+  height: 18px;
+  accent-color: #1F4D3A;
+  cursor: pointer;
+}
+
+.fila-anulacion-seleccionada {
+  background-color: #e5d8ba !important;
+  font-weight: 700;
+}
+
+.seccion-detalle-anulacion {
+  margin-top: 10px;
+  border-top: 1px solid #D9C9A3;
+  padding: 10px 16px 4px;
+}
+
+.encabezado-detalle-anulacion {
+  text-align: center;
+  padding: 4px 16px 8px;
+}
+
+.encabezado-detalle-anulacion h2 {
+  margin: 0 0 5px;
+  color: #1F4D3A;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.encabezado-detalle-anulacion p {
+  margin: 0;
+  color: #333333;
+  font-size: 12px;
+}
+
+.tabla-detalle-anulacion {
+  max-width: 480px;
+  margin: 0 auto;
+  overflow-x: auto;
+}
+
+.tabla-detalle-anulacion table {
+  min-width: 300px;
+}
+
+.col-titulo-ejemplar-anulacion {
+  text-align: left !important;
+}
+
+@media (max-width: 767.98px) {
+  .filtros-anulacion-devoluciones {
+    align-items: stretch;
+  }
+
+  .filtro-fecha-anulacion,
+  .filtro-estudiante-anulacion {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .filtro-fecha-anulacion input,
+  .filtro-estudiante-anulacion input {
+    flex: 1;
+    max-width: none;
+  }
+
+  .opciones-estado-anulacion {
+    margin-left: 0;
+    flex-wrap: wrap;
+  }
+
+  .encabezado-detalle-anulacion h2 {
+    letter-spacing: 2px;
+  }
+}

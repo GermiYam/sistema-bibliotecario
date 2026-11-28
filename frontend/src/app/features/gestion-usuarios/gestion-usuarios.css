@@ -1,0 +1,116 @@
+.filtro-tipo-gestion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filtro-tipo-gestion label {
+  font-weight: 700;
+  font-size: 13px;
+  color: #1F4D3A;
+  white-space: nowrap;
+}
+
+.filtro-tipo-gestion select {
+  width: 160px;
+}
+
+.col-foto {
+  width: 64px;
+  text-align: center;
+}
+
+.miniatura-gestion {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border: 1px solid #B08D57;
+  border-radius: 3px;
+  background-color: #e9ecef;
+}
+
+.icono-clave-si {
+  color: #B08D57;
+  font-size: 17px;
+}
+
+.icono-clave-no {
+  color: #b5b5b5;
+  font-size: 17px;
+}
+
+.nombre-persona-usu {
+  font-size: 13px;
+  color: #000000;
+  margin: 0 0 12px;
+}
+
+.etiqueta-form {
+  font-size: 13px;
+}
+
+.tabla-telefonos {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #ffffff;
+}
+
+.tabla-telefonos thead th {
+  background-color: #e5d8ba;
+  color: #1F4D3A;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid #B08D57;
+  padding: 5px 8px;
+  text-align: center;
+}
+
+.tabla-telefonos tbody td,
+.tabla-telefonos tfoot td {
+  border: 1px solid #D9C9A3;
+  padding: 4px 6px;
+}
+
+.tabla-telefonos tbody td:first-child {
+  width: 100%;
+}
+
+.col-accion-tel {
+  width: 34px;
+  text-align: center;
+}
+
+.btn-agregar-tel,
+.btn-quitar-tel {
+  border: 1px solid #B08D57;
+  border-radius: 4px;
+  background-color: #1F4D3A;
+  color: #F5F1E6;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.btn-agregar-tel:hover,
+.btn-quitar-tel:hover {
+  background-color: #365744;
+}
+
+.btn-agregar-tel {
+  font-size: 16px;
+  padding: 1px 8px;
+}
+
+.btn-quitar-tel {
+  font-size: 14px;
+  padding: 1px 7px;
+}
+
+.foto-detalle {
+  width: 110px;
+  height: 110px;
+  object-fit: cover;
+  border: 1px solid #B08D57;
+  border-radius: 3px;
+  background-color: #e9ecef;
+}

@@ -1,0 +1,154 @@
+.paneles-asignar-procesos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 16px 16px;
+}
+
+.panel-asignacion {
+  min-width: 0;
+}
+
+.panel-asignacion h2 {
+  margin: 0 0 10px;
+  color: #1F4D3A;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.filtros-panel-asignacion {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.filtros-panel-asignacion > label,
+.filtro-procesos-asignacion > label {
+  margin: 0;
+  color: #1F4D3A;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.filtros-panel-asignacion input[type="text"] {
+  width: 145px;
+}
+
+.filtro-procesos-asignacion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.filtros-procesos-asignacion {
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.opciones-asignacion {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: 5px 12px;
+  padding-top: 2px;
+}
+
+.opciones-asignacion .opcion-radio-gestion {
+  font-size: 11px;
+  gap: 4px;
+}
+
+.opciones-asignacion .opcion-radio-gestion:last-child {
+  grid-column: 2;
+}
+
+.tabla-menus-asignacion,
+.tabla-procesos-asignacion {
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #D9C9A3;
+  background: #ffffff;
+}
+
+.tabla-menus-asignacion table,
+.tabla-procesos-asignacion table {
+  min-width: 280px;
+}
+
+.tabla-menus-asignacion thead th,
+.tabla-procesos-asignacion thead th {
+  padding: 5px 7px;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.tabla-menus-asignacion tbody td,
+.tabla-procesos-asignacion tbody td {
+  height: 24px;
+  padding: 3px 7px;
+  font-size: 11px;
+}
+
+.col-selector-asignacion {
+  width: 58px;
+  text-align: center;
+}
+
+.col-nombre-asignacion {
+  text-align: left !important;
+}
+
+.radio-menu-asignacion,
+.checkbox-proceso-asignacion {
+  width: 15px;
+  height: 15px;
+  accent-color: #1F4D3A;
+  cursor: pointer;
+}
+
+.checkbox-proceso-asignacion:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.fila-asignacion-seleccionada {
+  background-color: #e5d8ba !important;
+  font-weight: 700;
+}
+
+.paginador-panel-asignacion {
+  gap: 6px;
+  padding: 8px 4px 4px;
+}
+
+@media (max-width: 850px) {
+  .paneles-asignar-procesos {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .paneles-asignar-procesos {
+    padding: 10px;
+  }
+
+  .filtros-procesos-asignacion {
+    flex-direction: column;
+  }
+
+  .filtro-procesos-asignacion,
+  .filtros-panel-asignacion input[type="text"] {
+    width: 100%;
+  }
+
+  .opciones-asignacion {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
