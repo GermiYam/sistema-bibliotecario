@@ -1,0 +1,29 @@
+spring.application.name=taller1
+
+server.port=8080
+
+# 1. Conexion a tu PostgreSQL Local
+spring.datasource.driver-class-name=org.postgresql.Driver
+spring.datasource.url=jdbc:postgresql://localhost:5432/biblioteca
+spring.datasource.username=postgres
+spring.datasource.password=CAMBIA_ESTO
+
+# 2. Configuracion de JPA / Hibernate
+spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
+spring.jpa.hibernate.ddl-auto=update
+
+# 3. Claves de Seguridad JWT
+jwt.secret.key=CAMBIA_ESTO_POR_UNA_CLAVE_LARGA_Y_ALEATORIA
+jwt.time.expiration=86400000
+
+# Configuracion de subida de archivos
+spring.servlet.multipart.max-file-size=20MB
+spring.servlet.multipart.max-request-size=60MB
+
+# Carpeta fisica donde se almacenan las fotografias
+app.fotos.directorio=C:/biblioteca_fotos/
+
+# Carpeta fisica donde se almacenan los documentos digitales de textos
+app.documentos.directorio=C:/biblioteca_textos/
+
+#logging.level.org.springframework.security=DEBUG
